@@ -9,6 +9,7 @@ import java.util.List;
 
 import jakarta.persistence.*;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.QuartoSemVagasException;
 import trabalhoPratico.sistemaHospitalar.model.enums.SituacaoQuarto;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoQuarto;
 
@@ -65,7 +66,7 @@ public class Quarto {
     // Chamado pela Internacao ao ser criada. Barra a internação se o quarto estiver lotado.
     void registrarInternacao(Internacao internacao) {
         if (!temVaga()) {
-            throw new RegraDeNegocioException("O quarto " + numero + " está lotado (capacidade máxima: "
+            throw new QuartoSemVagasException("O quarto " + numero + " está lotado (capacidade máxima: "
                     + capacidadeMaxima + ").");
         }
         internacoes.add(internacao);

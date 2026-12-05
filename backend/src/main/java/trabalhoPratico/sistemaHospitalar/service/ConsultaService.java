@@ -11,7 +11,7 @@ import trabalhoPratico.sistemaHospitalar.dto.ConsultaRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ConsultaResponse;
 import trabalhoPratico.sistemaHospitalar.dto.RemarcacaoConsultaRequest;
 import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
-import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 import trabalhoPratico.sistemaHospitalar.model.Consulta;
 import trabalhoPratico.sistemaHospitalar.model.ConsultaEspecializada;
 import trabalhoPratico.sistemaHospitalar.model.ConsultaRotina;

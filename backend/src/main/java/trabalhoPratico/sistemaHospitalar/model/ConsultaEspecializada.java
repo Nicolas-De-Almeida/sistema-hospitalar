@@ -6,7 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 
 import jakarta.persistence.*;
-import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 import trabalhoPratico.sistemaHospitalar.model.enums.Especialidade;
 
 // Atendimento de uma especialidade: o profissional precisa atuar nessa mesma área.
@@ -33,10 +33,10 @@ public class ConsultaEspecializada extends Consulta {
     @Override
     public void validarCondicoes() {
         if (!(getProfissional() instanceof MedicoEspecialista)) {
-            throw new RegraDeNegocioException("A consulta especializada deve ser feita por um médico especialista.");
+            throw new ProfissionalIncompativelException("A consulta especializada deve ser feita por um médico especialista.");
         }
         if (getProfissional().getEspecialidade() != especialidade) {
-            throw new RegraDeNegocioException("O profissional " + getProfissional().getNome()
+            throw new ProfissionalIncompativelException("O profissional " + getProfissional().getNome()
                     + " não atua em " + especialidade.getDescricao() + ".");
         }
         exigirProfissionalDisponivel(true);

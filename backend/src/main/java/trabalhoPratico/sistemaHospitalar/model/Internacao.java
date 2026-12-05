@@ -9,6 +9,7 @@ import java.util.List;
 
 import jakarta.persistence.*;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.QuartoSemVagasException;
 import trabalhoPratico.sistemaHospitalar.model.enums.SituacaoQuarto;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusInternacao;
 
@@ -77,7 +78,7 @@ public class Internacao {
         }
         // Regra 4: o quarto precisa estar disponível
         if (quarto.situacao() != SituacaoQuarto.DISPONIVEL) {
-            throw new RegraDeNegocioException("O quarto " + quarto.getNumero() + " não está disponível.");
+            throw new QuartoSemVagasException("O quarto " + quarto.getNumero() + " não está disponível.");
         }
 
         // Só depois de tudo validado liga a internação ao quarto e ao paciente

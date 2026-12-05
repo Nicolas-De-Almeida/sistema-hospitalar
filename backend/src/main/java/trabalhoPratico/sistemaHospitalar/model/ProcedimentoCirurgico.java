@@ -9,6 +9,7 @@ import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.*;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusProcedimento;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoRegistro;
@@ -96,7 +97,7 @@ public class ProcedimentoCirurgico extends Atendimento {
     @Override
     public void validarCondicoes() {
         if (!(getProfissional() instanceof Cirurgiao)) {
-            throw new RegraDeNegocioException("O procedimento cirúrgico deve ter um cirurgião responsável.");
+            throw new ProfissionalIncompativelException("O procedimento cirúrgico deve ter um cirurgião responsável.");
         }
         exigirTexto(descricao, "descrição do procedimento");
         exigir(tipoCirurgia, "tipo de cirurgia");

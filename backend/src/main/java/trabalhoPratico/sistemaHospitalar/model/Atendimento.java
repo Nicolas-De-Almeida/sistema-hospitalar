@@ -13,6 +13,7 @@ import java.util.List;
 import jakarta.persistence.*;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoRegistro;
+import trabalhoPratico.sistemaHospitalar.exception.AtendimentoIndisponivelException;
 
 // Superclasse das 4 modalidades (consulta de rotina, consulta especializada, emergência e procedimento cirúrgico).
 // Aqui ficam os dados e comportamentos COMUNS, para não repetir em cada modalidade.
@@ -100,15 +101,15 @@ public abstract class Atendimento {
     protected final void exigirProfissionalDisponivel(boolean exigirExpediente) {
         exigir(profissional, "profissional responsável");
         if (!profissional.isAtivo()) {
-            throw new RegraDeNegocioException("O profissional " + profissional.getNome() + " está inativo.");
+            throw new AtendimentoIndisponivelException("O profissional " + profissional.getNome() + " está inativo.");
         }
         if (profissional.temConflitoEm(data, horario, this)) {
-            throw new RegraDeNegocioException("O profissional " + profissional.getNome()
+            throw new AtendimentoIndisponivelException("O profissional " + profissional.getNome()
                     + " já possui outro atendimento próximo de " + data + " às " + horario
                     + " (cada atendimento ocupa " + DURACAO_MINUTOS + " minutos).");
         }
         if (exigirExpediente && !profissional.temExpedienteEm(data, horario)) {
-            throw new RegraDeNegocioException("O profissional " + profissional.getNome()
+            throw new AtendimentoIndisponivelException("O profissional " + profissional.getNome()
                     + " não atende em " + data + " às " + horario + ".");
         }
     }

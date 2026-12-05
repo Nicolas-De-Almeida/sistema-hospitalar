@@ -8,6 +8,7 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.*;
+import trabalhoPratico.sistemaHospitalar.exception.AtendimentoIndisponivelException;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 import trabalhoPratico.sistemaHospitalar.model.enums.PrioridadeEmergencia;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusEmergencia;
@@ -46,7 +47,7 @@ public class AtendimentoEmergencia extends Atendimento {
     public void iniciarAvaliacao(ProfissionalSaude profissional) {
         exigir(profissional, "profissional responsável");
         if (!profissional.isAtivo()) {
-            throw new RegraDeNegocioException("O profissional " + profissional.getNome() + " está inativo.");
+            throw new AtendimentoIndisponivelException("O profissional " + profissional.getNome() + " está inativo.");
         }
         transitar(StatusEmergencia.EM_ATENDIMENTO);
         atribuirProfissional(profissional);
@@ -88,7 +89,7 @@ public class AtendimentoEmergencia extends Atendimento {
     public void validarCondicoes() {
         exigir(prioridade, "prioridade");
         if (getProfissional() != null && !getProfissional().isAtivo()) {
-            throw new RegraDeNegocioException("O profissional responsável está inativo.");
+            throw new AtendimentoIndisponivelException("O profissional responsável está inativo.");
         }
     }
 

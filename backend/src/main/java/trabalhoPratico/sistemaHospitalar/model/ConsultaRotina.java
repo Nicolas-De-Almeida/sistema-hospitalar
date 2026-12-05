@@ -7,7 +7,7 @@ import java.time.LocalTime;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
-import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 
 // Avaliação geral do paciente, feita por um médico clínico geral.
 @Entity
@@ -27,7 +27,7 @@ public class ConsultaRotina extends Consulta {
     @Override
     public void validarCondicoes() {
         if (!(getProfissional() instanceof MedicoClinicoGeral)) {
-            throw new RegraDeNegocioException("A consulta de rotina deve ser feita por um médico clínico geral.");
+            throw new ProfissionalIncompativelException("A consulta de rotina deve ser feita por um médico clínico geral.");
         }
         exigirProfissionalDisponivel(true);
     }
