@@ -20,6 +20,8 @@ import trabalhoPratico.sistemaHospitalar.dto.ConclusaoProcedimentoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
 import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
+import trabalhoPratico.sistemaHospitalar.exception.AtendimentoIndisponivelException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 import trabalhoPratico.sistemaHospitalar.model.Cirurgiao;
 import trabalhoPratico.sistemaHospitalar.model.Endereco;
@@ -68,7 +70,7 @@ class ProcedimentoCirurgicoServiceTest {
         prepararAssociacoes(new MedicoClinicoGeral(
                 "Carlos Souza", "31999990000", "carlos@hospital.com", "CRM-MG 100"));
 
-        assertThrows(RegraDeNegocioException.class, () -> service.agendar(requestPadrao()));
+        assertThrows(ProfissionalIncompativelException.class, () -> service.agendar(requestPadrao()));
     }
 
     @Test
@@ -76,7 +78,7 @@ class ProcedimentoCirurgicoServiceTest {
         prepararAssociacoes(new Cirurgiao(
                 "Paulo Rocha", "31999992222", "paulo@hospital.com", "CRM-MG 300", "Cardíaca"));
 
-        assertThrows(RegraDeNegocioException.class, () -> service.agendar(requestPadrao()));
+        assertThrows(AtendimentoIndisponivelException.class, () -> service.agendar(requestPadrao()));
     }
 
     @Test

@@ -20,6 +20,7 @@ import trabalhoPratico.sistemaHospitalar.dto.EmergenciaResponse;
 import trabalhoPratico.sistemaHospitalar.dto.InicioEmergenciaRequest;
 import trabalhoPratico.sistemaHospitalar.dto.PrioridadeEmergenciaRequest;
 import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
+import trabalhoPratico.sistemaHospitalar.exception.AtendimentoIndisponivelException;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 import trabalhoPratico.sistemaHospitalar.model.AtendimentoEmergencia;
 import trabalhoPratico.sistemaHospitalar.model.Endereco;
@@ -115,16 +116,14 @@ class EmergenciaServiceTest {
         when(emergenciaRepository.findById(1L)).thenReturn(Optional.of(emergencia));
         when(profissionalRepository.findById(2L)).thenReturn(Optional.of(medico));
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.iniciarAvaliacao(1L, new InicioEmergenciaRequest(2L)));
+        assertThrows(AtendimentoIndisponivelException.class, () -> service.iniciarAvaliacao(1L, new InicioEmergenciaRequest(2L)));
     }
 
     @Test
     void naoConcluiAntesDeIniciar() {
         when(emergenciaRepository.findById(1L)).thenReturn(Optional.of(emergenciaAguardando()));
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.concluir(1L, new ConclusaoEmergenciaRequest("Observações")));
+        assertThrows(RegraDeNegocioException.class, () -> service.concluir(1L, new ConclusaoEmergenciaRequest("Observações")));
     }
 
     @Test

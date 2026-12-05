@@ -120,7 +120,7 @@ public class ConsultaService {
     private Consulta criarConsultaRotina(
             ConsultaRequest request, Paciente paciente, ProfissionalSaude profissional) {
         if (!(profissional instanceof MedicoClinicoGeral clinico)) {
-            throw new RegraDeNegocioException(
+            throw new ProfissionalIncompativelException(
                     "A consulta de rotina deve ser feita por um médico clínico geral.");
         }
         return new ConsultaRotina(
@@ -130,7 +130,7 @@ public class ConsultaService {
     private Consulta criarConsultaEspecializada(
             ConsultaRequest request, Paciente paciente, ProfissionalSaude profissional) {
         if (!(profissional instanceof MedicoEspecialista especialista)) {
-            throw new RegraDeNegocioException(
+            throw new ProfissionalIncompativelException(
                     "A consulta especializada deve ser feita por um médico especialista.");
         }
         return new ConsultaEspecializada(

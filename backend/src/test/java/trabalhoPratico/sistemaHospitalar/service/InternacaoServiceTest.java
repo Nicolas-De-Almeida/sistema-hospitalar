@@ -23,6 +23,7 @@ import trabalhoPratico.sistemaHospitalar.dto.AtualizacaoInternacaoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.InternacaoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.InternacaoResponse;
 import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
+import trabalhoPratico.sistemaHospitalar.exception.QuartoSemVagasException;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 import trabalhoPratico.sistemaHospitalar.model.Endereco;
 import trabalhoPratico.sistemaHospitalar.model.Internacao;
@@ -97,7 +98,7 @@ class InternacaoServiceTest {
         Paciente segundoPaciente = paciente("22222222222", "Segundo Paciente");
         prepararAssociacoes(segundoPaciente, profissional, quarto);
 
-        assertThrows(RegraDeNegocioException.class, () -> service.criar(requestPadrao()));
+        assertThrows(QuartoSemVagasException.class, () -> service.criar(requestPadrao()));
     }
 
     @Test
@@ -205,8 +206,7 @@ class InternacaoServiceTest {
         when(internacaoRepository.findById(1L)).thenReturn(Optional.of(internacao));
         when(quartoRepository.findById(5L)).thenReturn(Optional.of(quartoCheio));
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.transferir(1L, new TransferenciaInternacaoRequest(5L)));
+        assertThrows(QuartoSemVagasException.class, () -> service.transferir(1L, new TransferenciaInternacaoRequest(5L)));
 
         assertEquals(quartoAntigo, internacao.getQuarto());
         assertEquals(1, quartoAntigo.ocupacaoAtual());

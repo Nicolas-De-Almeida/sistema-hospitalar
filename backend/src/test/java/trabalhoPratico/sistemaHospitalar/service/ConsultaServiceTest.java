@@ -2,6 +2,8 @@ package trabalhoPratico.sistemaHospitalar.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -16,13 +18,14 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoRegistro;
 import trabalhoPratico.sistemaHospitalar.dto.ConclusaoConsultaRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ConsultaRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ConsultaResponse;
 import trabalhoPratico.sistemaHospitalar.dto.RemarcacaoConsultaRequest;
+import trabalhoPratico.sistemaHospitalar.exception.AtendimentoIndisponivelException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 import trabalhoPratico.sistemaHospitalar.model.Consulta;
@@ -87,7 +90,7 @@ class ConsultaServiceTest {
         prepararAssociacoes(paciente(), new MedicoClinicoGeral(
                 "Carlos Souza", "31999990000", "carlos@hospital.com", "CRM-MG 100"));
 
-        assertThrows(RegraDeNegocioException.class,
+        assertThrows(AtendimentoIndisponivelException.class,
                 () -> service.agendar(requestRotina(proximaSegunda(), LocalTime.of(9, 0))));
     }
 
@@ -96,7 +99,7 @@ class ConsultaServiceTest {
         MedicoEspecialista medico = especialistaComExpediente(Especialidade.NEUROLOGIA);
         prepararAssociacoes(paciente(), medico);
 
-        assertThrows(RegraDeNegocioException.class, () -> service.agendar(requestEspecializada(
+        assertThrows(ProfissionalIncompativelException.class, () -> service.agendar(requestEspecializada(
                 proximaSegunda(), LocalTime.of(10, 0), Especialidade.CARDIOLOGIA)));
     }
 
@@ -104,8 +107,7 @@ class ConsultaServiceTest {
     void rejeitaModalidadeIncompativelComCategoriaDoProfissional() {
         prepararAssociacoes(paciente(), especialistaComExpediente(Especialidade.CARDIOLOGIA));
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.agendar(requestRotina(proximaSegunda(), LocalTime.of(9, 0))));
+        assertThrows(ProfissionalIncompativelException.class, () -> service.agendar(requestRotina(proximaSegunda(), LocalTime.of(9, 0))));
     }
 
     @Test
@@ -115,8 +117,7 @@ class ConsultaServiceTest {
         new ConsultaRotina(paciente(), medico, data, LocalTime.of(9, 0), "Primeira consulta");
         prepararAssociacoes(paciente(), medico);
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.agendar(requestRotina(data, LocalTime.of(9, 0))));
+        assertThrows(AtendimentoIndisponivelException.class, () -> service.agendar(requestRotina(data, LocalTime.of(9, 0))));
     }
 
     @Test
@@ -126,8 +127,7 @@ class ConsultaServiceTest {
         new ConsultaRotina(paciente(), medico, data, LocalTime.of(9, 0), "Primeira consulta");
         prepararAssociacoes(paciente(), medico);
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.agendar(requestRotina(data, LocalTime.of(9, 15))));
+        assertThrows(AtendimentoIndisponivelException.class, () -> service.agendar(requestRotina(data, LocalTime.of(9, 15))));
     }
 
     @Test
@@ -167,13 +167,13 @@ class ConsultaServiceTest {
 
         assertTrue(consulta.getRegistros().isEmpty());
     }
+
     @Test
     void expedientePrecisaCobrirTodaDuracaoDaConsulta() {
         MedicoClinicoGeral medico = clinicoComExpediente();
         prepararAssociacoes(paciente(), medico);
 
-        assertThrows(RegraDeNegocioException.class,
-                () -> service.agendar(requestRotina(proximaSegunda(), LocalTime.of(11, 45))));
+        assertThrows(AtendimentoIndisponivelException.class, () -> service.agendar(requestRotina(proximaSegunda(), LocalTime.of(11, 45))));
     }
 
     @Test

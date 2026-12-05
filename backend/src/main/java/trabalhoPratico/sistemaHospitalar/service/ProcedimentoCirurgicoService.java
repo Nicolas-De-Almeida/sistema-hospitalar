@@ -9,7 +9,7 @@ import trabalhoPratico.sistemaHospitalar.dto.ConclusaoProcedimentoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
 import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
-import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 import trabalhoPratico.sistemaHospitalar.model.Cirurgiao;
 import trabalhoPratico.sistemaHospitalar.model.Paciente;
 import trabalhoPratico.sistemaHospitalar.model.ProcedimentoCirurgico;
@@ -44,7 +44,7 @@ public class ProcedimentoCirurgicoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Profissional não encontrado: " + request.cirurgiaoId() + "."));
         if (!(profissional instanceof Cirurgiao cirurgiao)) {
-            throw new RegraDeNegocioException(
+            throw new ProfissionalIncompativelException(
                     "O procedimento cirúrgico deve ter um cirurgião responsável.");
         }
 
