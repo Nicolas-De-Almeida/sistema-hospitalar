@@ -83,3 +83,14 @@ export const iniciarProcedimento = (id) => patch(`/procedimentos/${id}/iniciar`)
 export const concluirProcedimento = (id, observacoesPosOperatorias) =>
     patch(`/procedimentos/${id}/concluir`, { observacoesPosOperatorias })
 export const cancelarProcedimento = (id) => patch(`/procedimentos/${id}/cancelar`)
+
+// Filtros
+export const listarConsultasPorProfissional = (profissionalId) => api(`/consultas/profissional/${profissionalId}`)
+export const listarFilaEmergencias = () => api('/emergencias/fila')
+export const listarAtendimentos = (filtros) => {
+    const parametros = new URLSearchParams()
+    Object.entries(filtros).forEach(([nome, valor]) => {
+        if (valor) parametros.set(nome, valor)
+    })
+    return api(`/atendimentos?${parametros}`)
+}

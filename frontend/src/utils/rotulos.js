@@ -173,3 +173,13 @@ export function quartosPorPaciente(internacoes) {
     }
     return mapa
 }
+
+// Opções do filtro de status das consultas
+export const OPCOES_STATUS_CONSULTA = Object.entries(STATUS_CONSULTA)
+    .map(([valor, estilo]) => ({ valor, texto: estilo.texto }))
+
+// Situações de todas as modalidades
+export const SITUACOES_ATENDIMENTO = [
+    'Agendada', 'Confirmada', 'Agendado', 'Aguardando avaliação', 'Em atendimento',
+    'Em andamento', 'Concluída', 'Concluído', 'Cancelada', 'Cancelado', 'Não compareceu',
+].map((situacao) => ({ valor: situacao, texto: situacao }))
