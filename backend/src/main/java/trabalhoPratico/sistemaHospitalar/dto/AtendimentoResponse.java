@@ -34,7 +34,7 @@ public record AtendimentoResponse(
                 atendimento.getSituacao());
     }
 
-    private static String nomeDaModalidade(Atendimento atendimento) {
+    public static String nomeDaModalidade(Atendimento atendimento) {
         return switch (atendimento) {
             case ConsultaRotina consulta -> "Consulta de rotina";
             case ConsultaEspecializada consulta -> "Consulta especializada";
