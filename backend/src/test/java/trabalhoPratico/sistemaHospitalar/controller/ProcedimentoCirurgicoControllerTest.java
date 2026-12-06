@@ -24,6 +24,7 @@ import trabalhoPratico.sistemaHospitalar.dto.ConclusaoProcedimentoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
 import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusProcedimento;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
 import trabalhoPratico.sistemaHospitalar.service.ProcedimentoCirurgicoService;
@@ -39,6 +40,7 @@ class ProcedimentoCirurgicoControllerTest {
               "horarioPrevisto": "09:00",
               "descricao": "Cirurgia cardíaca",
               "tipoCirurgia": "ELETIVA",
+              "salaCirurgica": "SALA_1",
               "observacoesPreOperatorias": "Jejum de oito horas"
             }
             """;
@@ -128,7 +130,7 @@ class ProcedimentoCirurgicoControllerTest {
                 LocalDate.of(2099, 1, 5), LocalTime.of(9, 0),
                 iniciado ? LocalDate.of(2099, 1, 5) : null,
                 iniciado ? LocalTime.of(9, 5) : null,
-                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, "Jejum de oito horas",
+                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, SalaCirurgica.SALA_1, "Jejum de oito horas",
                 status == StatusProcedimento.CONCLUIDO ? "Sem intercorrências." : null,
                 status, status.getDescricao());
     }

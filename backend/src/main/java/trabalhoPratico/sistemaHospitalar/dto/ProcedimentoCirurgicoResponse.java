@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import trabalhoPratico.sistemaHospitalar.model.ProcedimentoCirurgico;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusProcedimento;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
 
 public record ProcedimentoCirurgicoResponse(
         Long id,
@@ -19,6 +20,7 @@ public record ProcedimentoCirurgicoResponse(
         LocalTime horarioEfetivo,
         String descricao,
         TipoCirurgia tipoCirurgia,
+        SalaCirurgica salaCirurgica,
         String observacoesPreOperatorias,
         String observacoesPosOperatorias,
         StatusProcedimento status,
@@ -37,6 +39,7 @@ public record ProcedimentoCirurgicoResponse(
                 procedimento.getHorarioEfetivo(),
                 procedimento.getDescricao(),
                 procedimento.getTipoCirurgia(),
+                procedimento.getSalaCirurgica(),
                 procedimento.getObservacoesPreOperatorias(),
                 procedimento.getObservacoesPosOperatorias(),
                 procedimento.getStatus(),

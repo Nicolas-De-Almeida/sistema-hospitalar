@@ -1,6 +1,9 @@
 package trabalhoPratico.sistemaHospitalar.service;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.function.Predicate;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -8,16 +11,19 @@ import org.springframework.transaction.annotation.Transactional;
 import trabalhoPratico.sistemaHospitalar.dto.ConclusaoProcedimentoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoRequest;
 import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
-import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
+import trabalhoPratico.sistemaHospitalar.exception.AtendimentoIndisponivelException;
 import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
+import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException;
 import trabalhoPratico.sistemaHospitalar.model.Cirurgiao;
 import trabalhoPratico.sistemaHospitalar.model.Paciente;
 import trabalhoPratico.sistemaHospitalar.model.ProcedimentoCirurgico;
 import trabalhoPratico.sistemaHospitalar.model.ProfissionalSaude;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusProcedimento;
 import trabalhoPratico.sistemaHospitalar.repository.PacienteRepository;
 import trabalhoPratico.sistemaHospitalar.repository.ProcedimentoCirurgicoRepository;
 import trabalhoPratico.sistemaHospitalar.repository.ProfissionalSaudeRepository;
+import trabalhoPratico.sistemaHospitalar.util.Consultas;
 
 @Service
 public class ProcedimentoCirurgicoService {
@@ -48,6 +54,8 @@ public class ProcedimentoCirurgicoService {
                     "O procedimento cirúrgico deve ter um cirurgião responsável.");
         }
 
+        exigirSalaLivre(request.salaCirurgica(), request.dataPrevista(), request.horarioPrevisto());
+
         ProcedimentoCirurgico procedimento = new ProcedimentoCirurgico(
                 paciente,
                 cirurgiao,
@@ -55,6 +63,7 @@ public class ProcedimentoCirurgicoService {
                 request.horarioPrevisto(),
                 request.descricao(),
                 request.tipoCirurgia(),
+                request.salaCirurgica(),
                 request.observacoesPreOperatorias());
         return ProcedimentoCirurgicoResponse.de(procedimentoRepository.saveAndFlush(procedimento));
     }
@@ -64,7 +73,7 @@ public class ProcedimentoCirurgicoService {
         List<ProcedimentoCirurgico> procedimentos = status == null
                 ? procedimentoRepository.findAll()
                 : procedimentoRepository.findByStatus(status);
-        return procedimentos.stream().map(ProcedimentoCirurgicoResponse::de).toList();
+        return Consultas.transformar(procedimentos, ProcedimentoCirurgicoResponse::de);
     }
 
     @Transactional(readOnly = true)
@@ -91,6 +100,15 @@ public class ProcedimentoCirurgicoService {
         ProcedimentoCirurgico procedimento = buscarEntidade(id);
         procedimento.cancelar();
         return salvar(procedimento);
+    }
+
+    private void exigirSalaLivre(SalaCirurgica sala, LocalDate data, LocalTime horario) {
+        Predicate<ProcedimentoCirurgico> ocupaASala = procedimento -> procedimento.ocupaSala(sala, data, horario);
+        if (Consultas.contar(procedimentoRepository.findBySalaCirurgica(sala), ocupaASala) > 0) {
+            throw new AtendimentoIndisponivelException("A " + sala.getDescricao() + " já está reservada em "
+                    + data + " próximo das " + horario + " (cada cirurgia ocupa a sala por "
+                    + ProcedimentoCirurgico.DURACAO_SALA_MINUTOS + " minutos).");
+        }
     }
 
     private ProcedimentoCirurgico buscarEntidade(Long id) {

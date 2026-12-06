@@ -8,6 +8,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
 
 public record ProcedimentoCirurgicoRequest(
         @NotNull(message = "O paciente é obrigatório.")
@@ -29,6 +30,9 @@ public record ProcedimentoCirurgicoRequest(
 
         @NotNull(message = "O tipo de cirurgia é obrigatório.")
         TipoCirurgia tipoCirurgia,
+
+        @NotNull(message = "A sala cirúrgica é obrigatória.")
+        SalaCirurgica salaCirurgica,
 
         @Size(max = 2000, message = "As observações pré-operatórias devem ter no máximo 2000 caracteres.")
         String observacoesPreOperatorias) {

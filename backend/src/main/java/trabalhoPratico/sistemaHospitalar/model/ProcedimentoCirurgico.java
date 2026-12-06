@@ -5,6 +5,7 @@ import static trabalhoPratico.sistemaHospitalar.util.Validacao.exigirTexto;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.Duration;
 import java.time.temporal.ChronoUnit;
 
 import jakarta.persistence.*;
@@ -13,6 +14,7 @@ import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelExcep
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusProcedimento;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoRegistro;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
 
 // Cirurgia agendada ou realizada. data/horario herdados do Atendimento = PREVISTOS;
 // dataEfetiva/horarioEfetivo = quando começou.
@@ -20,12 +22,19 @@ import trabalhoPratico.sistemaHospitalar.model.enums.TipoRegistro;
 @DiscriminatorValue("PROCEDIMENTO_CIRURGICO")
 public class ProcedimentoCirurgico extends Atendimento {
 
+    // Cada cirurgia fica com a sala reservada por esse tempo(tá em minutos)
+    public static final int DURACAO_SALA_MINUTOS = 120;
+
     @Column(length = 1000)
     private String descricao;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_cirurgia", length = 20)
     private TipoCirurgia tipoCirurgia;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "sala_cirurgica", length = 20)
+    private SalaCirurgica salaCirurgica;
 
     @Column(name = "observacoes_pre_operatorias", length = 2000)
     private String observacoesPreOperatorias;
@@ -49,15 +58,15 @@ public class ProcedimentoCirurgico extends Atendimento {
     public ProcedimentoCirurgico(Paciente paciente, Cirurgiao cirurgiao,
                                  LocalDate dataPrevista, LocalTime horarioPrevisto,
                                  String descricao, TipoCirurgia tipoCirurgia,
+                                 SalaCirurgica salaCirurgica,
                                  String observacoesPreOperatorias) {
         super(paciente, exigir(cirurgiao, "cirurgião responsável"), dataPrevista, horarioPrevisto);
         this.descricao = exigirTexto(descricao, "descrição do procedimento");
         this.tipoCirurgia = exigir(tipoCirurgia, "tipo de cirurgia");
+        this.salaCirurgica = exigir(salaCirurgica, "sala cirúrgica");
         this.observacoesPreOperatorias = observacoesPreOperatorias;
         finalizarCriacao();
     }
-
-    //  Ações 
 
     // Começa a cirurgia: registra data/hora efetivas
     public void iniciar() {
@@ -102,6 +111,7 @@ public class ProcedimentoCirurgico extends Atendimento {
         exigirTexto(descricao, "descrição do procedimento");
         exigir(tipoCirurgia, "tipo de cirurgia");
         exigirProfissionalDisponivel(true);
+        exigirPacienteDisponivel();
     }
 
     @Override
@@ -114,8 +124,15 @@ public class ProcedimentoCirurgico extends Atendimento {
         return status.getDescricao();
     }
 
-    // Getters e Setters
+    // Esta cirurgia mantém a sala ocupada em torno desse dia e horário?
+    public boolean ocupaSala(SalaCirurgica sala, LocalDate data, LocalTime horario) {
+        return ocupaAgenda()
+                && salaCirurgica == sala
+                && getData().equals(data)
+                && Math.abs(Duration.between(getHorario(), horario).toMinutes()) < DURACAO_SALA_MINUTOS;
+    }
 
+    // Getters e Setters
     public Cirurgiao getCirurgiao() {
         return (Cirurgiao) getProfissional();
     }
@@ -150,6 +167,10 @@ public class ProcedimentoCirurgico extends Atendimento {
 
     public TipoCirurgia getTipoCirurgia() {
         return tipoCirurgia;
+    }
+
+    public SalaCirurgica getSalaCirurgica() {
+        return salaCirurgica;
     }
 
     public void setTipoCirurgia(TipoCirurgia tipoCirurgia) {

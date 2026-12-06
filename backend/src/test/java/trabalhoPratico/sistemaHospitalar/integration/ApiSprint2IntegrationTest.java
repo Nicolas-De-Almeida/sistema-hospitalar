@@ -186,6 +186,7 @@ class ApiSprint2IntegrationTest {
                   "horarioPrevisto": "11:00",
                   "descricao": "Procedimento cirúrgico integrado",
                   "tipoCirurgia": "ELETIVA",
+                  "salaCirurgica": "SALA_1",
                   "observacoesPreOperatorias": "Jejum confirmado"
                 }
                 """.formatted(pacienteId, cirurgiaoId, dataAgendamento));

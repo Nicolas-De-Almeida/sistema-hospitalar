@@ -3,6 +3,7 @@ package trabalhoPratico.sistemaHospitalar.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -11,6 +12,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.TemporalAdjusters;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +31,7 @@ import trabalhoPratico.sistemaHospitalar.model.MedicoClinicoGeral;
 import trabalhoPratico.sistemaHospitalar.model.Paciente;
 import trabalhoPratico.sistemaHospitalar.model.ProcedimentoCirurgico;
 import trabalhoPratico.sistemaHospitalar.model.ProfissionalSaude;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
 import trabalhoPratico.sistemaHospitalar.model.enums.StatusProcedimento;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
 import trabalhoPratico.sistemaHospitalar.model.enums.TipoRegistro;
@@ -63,6 +66,44 @@ class ProcedimentoCirurgicoServiceTest {
         assertEquals(StatusProcedimento.AGENDADO, resposta.status());
         assertEquals(TipoCirurgia.ELETIVA, resposta.tipoCirurgia());
         assertEquals("Cirurgia cardíaca", resposta.descricao());
+    }
+
+    @Test
+    void rejeitaSalaJaReservadaNoMesmoPeriodo() {
+        prepararAssociacoes(cirurgiaoComExpediente());
+        when(procedimentoRepository.findBySalaCirurgica(SalaCirurgica.SALA_1))
+                .thenReturn(List.of(procedimentoAgendado()));
+
+        AtendimentoIndisponivelException erro = assertThrows(
+                AtendimentoIndisponivelException.class, () -> service.agendar(requestPadrao()));
+
+        assertTrue(erro.getMessage().contains("Sala 1"));
+    }
+
+    @Test
+    void permiteMesmaSalaDepoisDeDuasHoras() {
+        prepararAssociacoes(cirurgiaoComExpediente());
+        when(procedimentoRepository.findBySalaCirurgica(SalaCirurgica.SALA_1))
+                .thenReturn(List.of(procedimentoAgendado()));
+
+        ProcedimentoCirurgicoResponse resposta = service.agendar(new ProcedimentoCirurgicoRequest(
+                1L, 2L, proximaSegunda(), LocalTime.of(11, 0),
+                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, SalaCirurgica.SALA_1, null));
+
+        assertEquals(SalaCirurgica.SALA_1, resposta.salaCirurgica());
+    }
+
+    @Test
+    void permiteOutraSalaNoMesmoHorario() {
+        prepararAssociacoes(cirurgiaoComExpediente());
+        when(procedimentoRepository.findBySalaCirurgica(SalaCirurgica.SALA_1))
+                .thenReturn(List.of(procedimentoAgendado()));
+
+        ProcedimentoCirurgicoResponse resposta = service.agendar(new ProcedimentoCirurgicoRequest(
+                1L, 2L, proximaSegunda(), LocalTime.of(9, 0),
+                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, SalaCirurgica.SALA_2, null));
+
+        assertEquals(SalaCirurgica.SALA_2, resposta.salaCirurgica());
     }
 
     @Test
@@ -118,7 +159,7 @@ class ProcedimentoCirurgicoServiceTest {
         assertEquals(TipoRegistro.OBSERVACAO, procedimento.getRegistros().getFirst().getTipo());
         assertEquals("Sem intercorrências.", procedimento.getRegistros().getFirst().getDescricao());
     }
-    
+
     @Test
     void cancelaProcedimentoAgendado() {
         ProcedimentoCirurgico procedimento = procedimentoAgendado();
@@ -151,13 +192,13 @@ class ProcedimentoCirurgicoServiceTest {
     private static ProcedimentoCirurgicoRequest requestPadrao() {
         return new ProcedimentoCirurgicoRequest(
                 1L, 2L, proximaSegunda(), LocalTime.of(9, 0),
-                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, "Jejum de oito horas.");
+                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, SalaCirurgica.SALA_1, "Jejum de oito horas.");
     }
 
     private static ProcedimentoCirurgico procedimentoAgendado() {
         return new ProcedimentoCirurgico(
                 paciente(), cirurgiaoComExpediente(), proximaSegunda(), LocalTime.of(9, 0),
-                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, "Jejum de oito horas.");
+                "Cirurgia cardíaca", TipoCirurgia.ELETIVA, SalaCirurgica.SALA_1, "Jejum de oito horas.");
     }
 
     private static Cirurgiao cirurgiaoComExpediente() {
