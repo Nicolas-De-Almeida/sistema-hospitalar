@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Plus, CheckCheck, Play, CircleCheck, CalendarClock, Ban, UserX } from 'lucide-react'
 import ModalAgendarConsulta from '../components/modals/ModalAgendarConsulta'
 import ModalRemarcarConsulta from '../components/modals/ModalRemarcarConsulta'
@@ -6,11 +6,14 @@ import LinhaEstado from '../components/LinhaEstado'
 import BadgeStatus from '../components/BadgeStatus'
 import BotaoAcao from '../components/BotaoAcao'
 import AvisoErro from '../components/AvisoErro'
+import CampoFiltro from '../components/CampoFiltro'
 
 import { useDados } from '../hooks/useDados'
 import { useAcao } from '../hooks/useAcao'
 import {
     listarConsultas,
+    listarConsultasPorProfissional,
+    listarProfissionais,
     confirmarConsulta,
     iniciarConsulta,
     concluirConsulta,
@@ -18,18 +21,29 @@ import {
     registrarFaltaConsulta,
 } from '../services/hospitalService'
 import { getIniciais } from '../utils/primeiraLetraMaiuscula'
-import { formatarData, formatarHora, estiloStatusConsulta } from '../utils/rotulos'
+import { formatarData, formatarHora, estiloStatusConsulta, OPCOES_STATUS_CONSULTA } from '../utils/rotulos'
 
 export default function GestaoConsultas() {
     const [modalNovaConsulta, setModalNovaConsulta] = useState(false)
     // Consulta que está sendo remarcada (null = modal fechado)
     const [consultaRemarcando, setConsultaRemarcando] = useState(null)
 
+    // Filtros
+    const [profissionalId, setProfissionalId] = useState('')
+    const [status, setStatus] = useState('')
+
+    const profissionais = useDados(listarProfissionais)
+    const buscarConsultas = useCallback(
+        () => (profissionalId ? listarConsultasPorProfissional(profissionalId) : listarConsultas()),
+        [profissionalId])
+
     // Lista de consultas
-    const { dados: consultas, carregando, erro, recarregar } = useDados(listarConsultas)
+    const { dados: todasConsultas, carregando, erro, recarregar } = useDados(buscarConsultas)
+    const consultas = todasConsultas.filter((consulta) => !status || consulta.status === status)
+    const opcoesProfissionais = profissionais.dados.map((p) => ({ valor: p.id, texto: p.nome }))
     const { executar, ocupado, erroAcao } = useAcao(recarregar)
 
-    // Pede observações e conclui. Se a pessoa clicar em "Cancelar", não faz nada.
+    // Pede observações e conclui. Se a pessoa clicar em "Cancelar", não faz nada
     function concluir(consulta) {
         const observacoes = window.prompt('Observações da consulta (opcional):', '')
         if (observacoes === null) return
@@ -56,12 +70,19 @@ export default function GestaoConsultas() {
                 </div>
 
                 <button onClick={() => setModalNovaConsulta(true)} className="flex items-center gap-2 bg-cyan-800 hover:bg-cyan-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer">
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4"/>
                     <span>Nova consulta</span>
                 </button>
             </div>
 
-            <AvisoErro mensagem={erroAcao} />
+            <AvisoErro mensagem={erroAcao}/>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                <CampoFiltro rotulo="Profissional" valor={profissionalId} onChange={setProfissionalId}
+                    opcoes={opcoesProfissionais} textoTodos="Todos os profissionais"/>
+                <CampoFiltro rotulo="Status" valor={status} onChange={setStatus}
+                    opcoes={OPCOES_STATUS_CONSULTA} textoTodos="Todos os status"/>
+            </div>
 
             <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-slate-100">
@@ -106,35 +127,35 @@ export default function GestaoConsultas() {
                                     <td className="py-3.5 px-5 text-slate-600">{consulta.profissionalNome}</td>
                                     <td className="py-3.5 px-5 text-slate-600">{consulta.motivo}</td>
                                     <td className="py-3.5 px-5">
-                                        <BadgeStatus estilo={estiloStatusConsulta(consulta.status)} />
+                                        <BadgeStatus estilo={estiloStatusConsulta(consulta.status)}/>
                                     </td>
                                     <td className="py-3.5 px-5">
                                         <div className="flex items-center justify-end gap-2 text-slate-400">
                                             {/* Só aparecem as ações que a regra de negócio permite para o status atual */}
                                             {consulta.status === 'AGENDADA' && (
                                                 <BotaoAcao titulo="Confirmar" desabilitado={ocupado} onClick={() => executar(() => confirmarConsulta(consulta.id))}>
-                                                    <CheckCheck className="w-4 h-4" />
+                                                    <CheckCheck className="w-4 h-4"/>
                                                 </BotaoAcao>
                                             )}
                                             {(consulta.status === 'AGENDADA' || consulta.status === 'CONFIRMADA') && (
                                                 <>
                                                     <BotaoAcao titulo="Iniciar atendimento" desabilitado={ocupado} onClick={() => executar(() => iniciarConsulta(consulta.id))}>
-                                                        <Play className="w-4 h-4" />
+                                                        <Play className="w-4 h-4"/>
                                                     </BotaoAcao>
                                                     <BotaoAcao titulo="Remarcar" onClick={() => setConsultaRemarcando(consulta)}>
-                                                        <CalendarClock className="w-4 h-4" />
+                                                        <CalendarClock className="w-4 h-4"/>
                                                     </BotaoAcao>
                                                     <BotaoAcao titulo="Registrar falta" desabilitado={ocupado} onClick={() => registrarFalta(consulta)}>
-                                                        <UserX className="w-4 h-4" />
+                                                        <UserX className="w-4 h-4"/>
                                                     </BotaoAcao>
                                                     <BotaoAcao titulo="Cancelar consulta" perigo desabilitado={ocupado} onClick={() => cancelar(consulta)}>
-                                                        <Ban className="w-4 h-4" />
+                                                        <Ban className="w-4 h-4"/>
                                                     </BotaoAcao>
                                                 </>
                                             )}
                                             {consulta.status === 'EM_ATENDIMENTO' && (
                                                 <BotaoAcao titulo="Concluir consulta" desabilitado={ocupado} onClick={() => concluir(consulta)}>
-                                                    <CircleCheck className="w-4 h-4" />
+                                                    <CircleCheck className="w-4 h-4"/>
                                                 </BotaoAcao>
                                             )}
                                         </div>
