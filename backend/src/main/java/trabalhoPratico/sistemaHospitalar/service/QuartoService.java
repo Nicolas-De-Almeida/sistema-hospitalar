@@ -12,6 +12,8 @@ import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException
 import trabalhoPratico.sistemaHospitalar.model.Quarto;
 import trabalhoPratico.sistemaHospitalar.repository.QuartoRepository;
 
+import trabalhoPratico.sistemaHospitalar.util.Consultas;
+
 @Service
 public class QuartoService {
 
@@ -31,17 +33,13 @@ public class QuartoService {
 
     @Transactional(readOnly = true)
     public List<QuartoResponse> listar() {
-        return quartoRepository.findAll().stream()
-                .map(QuartoResponse::de)
-                .toList();
+        return Consultas.transformar(quartoRepository.findAll(), QuartoResponse::de);
     }
 
     @Transactional(readOnly = true)
     public List<QuartoResponse> listarDisponiveis() {
-        return quartoRepository.findAll().stream()
-                .filter(Quarto::temVaga)
-                .map(QuartoResponse::de)
-                .toList();
+        List<Quarto> comVaga = Consultas.filtrar(quartoRepository.findAll(), Quarto::temVaga);
+        return Consultas.transformar(comVaga, QuartoResponse::de);
     }
 
     @Transactional(readOnly = true)

@@ -1,6 +1,5 @@
 package trabalhoPratico.sistemaHospitalar.service;
 
-import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -19,6 +18,11 @@ import trabalhoPratico.sistemaHospitalar.model.enums.StatusEmergencia;
 import trabalhoPratico.sistemaHospitalar.repository.AtendimentoEmergenciaRepository;
 import trabalhoPratico.sistemaHospitalar.repository.PacienteRepository;
 import trabalhoPratico.sistemaHospitalar.repository.ProfissionalSaudeRepository;
+
+
+import trabalhoPratico.sistemaHospitalar.util.Consultas;
+import trabalhoPratico.sistemaHospitalar.util.CriteriosAtendimento;
+
 
 @Service
 public class EmergenciaService {
@@ -51,18 +55,15 @@ public class EmergenciaService {
         List<AtendimentoEmergencia> atendimentos = status == null
                 ? emergenciaRepository.findAll()
                 : emergenciaRepository.findByStatus(status);
-        return atendimentos.stream().map(EmergenciaResponse::de).toList();
+        return Consultas.transformar(atendimentos, EmergenciaResponse::de);
     }
 
     @Transactional(readOnly = true)
     public List<EmergenciaResponse> listarFila() {
-        return emergenciaRepository.findByStatus(StatusEmergencia.AGUARDANDO_AVALIACAO).stream()
-                .sorted(Comparator
-                        .comparingInt((AtendimentoEmergencia item) -> item.getPrioridade().getNivel())
-                        .reversed()
-                        .thenComparing(AtendimentoEmergencia::getCriadoEm))
-                .map(EmergenciaResponse::de)
-                .toList();
+        List<AtendimentoEmergencia> aguardando =
+                emergenciaRepository.findByStatus(StatusEmergencia.AGUARDANDO_AVALIACAO);
+        List<AtendimentoEmergencia> ordenadas = Consultas.ordenar(aguardando, CriteriosAtendimento.PRIORIDADE_E_CHEGADA);
+        return Consultas.transformar(ordenadas, EmergenciaResponse::de);
     }
 
     @Transactional(readOnly = true)
