@@ -30,5 +30,6 @@ public class ConsultaRotina extends Consulta {
             throw new ProfissionalIncompativelException("A consulta de rotina deve ser feita por um médico clínico geral.");
         }
         exigirProfissionalDisponivel(true);
+        exigirPacienteDisponivel();
     }
 }

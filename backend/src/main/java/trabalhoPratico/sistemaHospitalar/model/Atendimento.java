@@ -114,6 +114,19 @@ public abstract class Atendimento {
         }
     }
 
+    // O mesmo paciente não pode estar em dois atendimentos ao mesmo tempo
+    protected final void exigirPacienteDisponivel() {
+        if (paciente.temConflitoEm(data, horario, this)) {
+            throw new AtendimentoIndisponivelException("O paciente " + paciente.getNome()
+                    + " já possui outro atendimento próximo de " + data + " às " + horario
+                    + " (cada atendimento ocupa " + DURACAO_MINUTOS + " minutos).");
+        }
+    }
+
+    public boolean ocupaPaciente() {
+        return ocupaAgenda();
+    }
+
     // Dois horários do mesmo dia se sobrepõem se começam com menos de 30 minutos de diferença
     public static boolean horariosSeSobrepoem(LocalTime um, LocalTime outro) {
         return Math.abs(Duration.between(um, outro).toMinutes()) < DURACAO_MINUTOS;

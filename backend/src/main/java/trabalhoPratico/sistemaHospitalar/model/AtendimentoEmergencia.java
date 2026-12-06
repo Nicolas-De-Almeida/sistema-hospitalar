@@ -98,13 +98,18 @@ public class AtendimentoEmergencia extends Atendimento {
         return false;
     }
 
+    // Não vai ocupar a agenda do medico(ate pq um medido pode trabalhar com varios pacientes ao mesmo tempo), mas o paciente fica ocupado até a emergência ser concluída
+    @Override
+    public boolean ocupaPaciente() {
+        return status != StatusEmergencia.CONCLUIDO;
+    }
+
     @Override
     public String getSituacao() {
         return status.getDescricao();
     }
 
     // Getters e Setters
-
     public PrioridadeEmergencia getPrioridade() {
         return prioridade;
     }

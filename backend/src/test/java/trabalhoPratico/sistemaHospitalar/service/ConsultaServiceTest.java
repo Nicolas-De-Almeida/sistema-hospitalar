@@ -120,6 +120,47 @@ class ConsultaServiceTest {
         assertThrows(AtendimentoIndisponivelException.class, () -> service.agendar(requestRotina(data, LocalTime.of(9, 0))));
     }
 
+
+
+    @Test
+    void rejeitaPacienteComOutroAtendimentoNoMesmoHorario() {
+        LocalDate data = proximaSegunda();
+        Paciente paciente = paciente();
+        new ConsultaRotina(paciente, clinicoComExpediente(), data, LocalTime.of(9, 0), "Primeira consulta");
+        prepararAssociacoes(paciente, clinicoComExpediente());
+
+        AtendimentoIndisponivelException erro = assertThrows(AtendimentoIndisponivelException.class,
+                () -> service.agendar(requestRotina(data, LocalTime.of(9, 15))));
+
+        assertTrue(erro.getMessage().contains("paciente"));
+    }
+
+    @Test
+    void permiteMesmoPacienteSemSobreposicaoDeHorario() {
+        LocalDate data = proximaSegunda();
+        Paciente paciente = paciente();
+        new ConsultaRotina(paciente, clinicoComExpediente(), data, LocalTime.of(9, 0), "Primeira consulta");
+        prepararAssociacoes(paciente, clinicoComExpediente());
+
+        ConsultaResponse resposta = service.agendar(requestRotina(data, LocalTime.of(9, 30)));
+
+        assertEquals(StatusConsulta.AGENDADA, resposta.status());
+    }
+
+    @Test
+    void atendimentoCanceladoNaoImpedeNovoAgendamentoDoPaciente() {
+        LocalDate data = proximaSegunda();
+        Paciente paciente = paciente();
+        ConsultaRotina existente = new ConsultaRotina(
+                paciente, clinicoComExpediente(), data, LocalTime.of(9, 0), "Primeira consulta");
+        existente.cancelar();
+        prepararAssociacoes(paciente, clinicoComExpediente());
+
+        ConsultaResponse resposta = service.agendar(requestRotina(data, LocalTime.of(9, 0)));
+
+        assertEquals(StatusConsulta.AGENDADA, resposta.status());
+    }
+
     @Test
     void rejeitaConsultaQueSobrepoeOutraDe30Minutos() {
         LocalDate data = proximaSegunda();

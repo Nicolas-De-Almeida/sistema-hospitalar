@@ -5,6 +5,7 @@ import static trabalhoPratico.sistemaHospitalar.util.Validacao.exigirTexto;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -44,7 +45,7 @@ public class Paciente extends Pessoa {
         this.endereco = exigir(endereco, "endereço");
     }
 
-    // ---------- Comportamento ----------
+    // Comportamento 
 
     public int idade() {
         return Period.between(dataNascimento, LocalDate.now()).getYears();
@@ -52,6 +53,15 @@ public class Paciente extends Pessoa {
 
     public boolean possuiInternacaoAtiva() {
         return internacoes.stream().anyMatch(Internacao::estaAtiva);
+    }
+
+    // Se já existe OUTRO atendimento do paciente nesse mesmo horário...
+    public boolean temConflitoEm(LocalDate data, LocalTime hora, Atendimento ignorar) {
+        return atendimentos.stream().anyMatch(a ->
+                !a.mesmoQue(ignorar)
+                        && a.ocupaPaciente()
+                        && a.getData().equals(data)
+                        && Atendimento.horariosSeSobrepoem(a.getHorario(), hora));
     }
 
     // Só as consultas (rotina + especializada), filtradas da lista de atendimentos
@@ -75,7 +85,7 @@ public class Paciente extends Pessoa {
         }
     }
 
-    // ---------- Getters e Setters ----------
+    // Getters e Setters
 
     public String getCpf() {
         return cpf;

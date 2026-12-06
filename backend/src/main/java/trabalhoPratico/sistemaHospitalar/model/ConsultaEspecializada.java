@@ -40,6 +40,7 @@ public class ConsultaEspecializada extends Consulta {
                     + " não atua em " + especialidade.getDescricao() + ".");
         }
         exigirProfissionalDisponivel(true);
+        exigirPacienteDisponivel();
     }
 
     public Especialidade getEspecialidade() {
