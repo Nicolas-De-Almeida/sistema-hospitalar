@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Plus, Pencil, Users, Trash2 } from 'lucide-react'
 
 import LinhaEstado from '../components/LinhaEstado'
+import AbasFiltro from '../components/AbasFiltro'
 import BotaoAcao from '../components/BotaoAcao'
 import ModalQuarto from '../components/modals/ModalQuarto'
 import ModalPacientesQuarto from '../components/modals/ModalPacientesQuarto'
@@ -10,9 +11,20 @@ import { useDados } from '../hooks/useDados'
 import { listarQuartos, excluirQuarto } from '../services/hospitalService'
 import { rotuloTipoQuarto } from '../utils/rotulos'
 
+const OPCOES_FILTRO_QUARTO = [
+    { valor: '', texto: 'Todos' },
+    { valor: 'DISPONIVEL', texto: 'Disponíveis' },
+    { valor: 'OCUPADO', texto: 'Ocupados' },
+]
+
 export default function GestaoQuartos() {
     // Lista de quartos
     const { dados: quartos, carregando, erro, recarregar } = useDados(listarQuartos)
+
+    // Filtro da tabela: '' = todos, ou a situação do quarto
+    const [filtro, setFiltro] = useState('')
+    const quartosVisiveis = quartos.filter(
+        (quarto) => !filtro || (quarto.situacao === 'DISPONIVEL') === (filtro === 'DISPONIVEL'))
 
     // Modal de cadastro/edição: aberto + qual quarto está sendo editado (null = novo)
     const [modalQuarto, setModalQuarto] = useState(false)
@@ -72,7 +84,7 @@ export default function GestaoQuartos() {
                 </div>
 
                 <button onClick={abrirNovo} className="flex items-center gap-2 bg-cyan-800 hover:bg-cyan-900 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm transition-colors cursor-pointer">
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4"/>
                     <span>Novo quarto</span>
                 </button>
             </div>
@@ -95,7 +107,10 @@ export default function GestaoQuartos() {
             <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div className="p-5 border-b border-slate-100">
                     <h2 className="font-bold text-slate-800 text-base">Lista de quartos</h2>
-                    <p className="text-xs text-slate-400 mt-0.5">{quartos.length} quartos cadastrados</p>
+                    <p className="text-xs text-slate-400 mt-0.5">{quartosVisiveis.length} quartos encontrados</p>
+                    <div className="mt-3">
+                        <AbasFiltro valor={filtro} onChange={setFiltro} opcoes={OPCOES_FILTRO_QUARTO} />
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -115,9 +130,9 @@ export default function GestaoQuartos() {
                                 colunas={6}
                                 carregando={carregando}
                                 erro={erro}
-                                quantidade={quartos.length}
-                                vazio="Nenhum quarto cadastrado no momento."/>
-                            {quartos.map((quarto) => (
+                                quantidade={quartosVisiveis.length}
+                                vazio="Nenhum quarto encontrado."/>
+                            {quartosVisiveis.map((quarto) => (
                                 <tr key={quarto.id} className="hover:bg-slate-50/60 transition-colors">
                                     <td className="py-3.5 px-5 text-slate-800 font-bold">{quarto.numero}</td>
                                     <td className="py-3.5 px-5 text-slate-600">{quarto.andar}º andar</td>
