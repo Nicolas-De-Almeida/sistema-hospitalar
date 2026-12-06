@@ -23,6 +23,8 @@ import trabalhoPratico.sistemaHospitalar.model.enums.StatusConsulta;
 import trabalhoPratico.sistemaHospitalar.repository.ConsultaRepository;
 import trabalhoPratico.sistemaHospitalar.repository.PacienteRepository;
 import trabalhoPratico.sistemaHospitalar.repository.ProfissionalSaudeRepository;
+import trabalhoPratico.sistemaHospitalar.util.Consultas;
+import trabalhoPratico.sistemaHospitalar.util.CriteriosAtendimento;
 
 @Service
 public class ConsultaService {
@@ -63,7 +65,18 @@ public class ConsultaService {
         List<Consulta> consultas = status == null
                 ? consultaRepository.findAll()
                 : consultaRepository.findByStatus(status);
-        return consultas.stream().map(ConsultaResponse::de).toList();
+        return Consultas.transformar(consultas, ConsultaResponse::de);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ConsultaResponse> listarPorProfissional(Long profissionalId) {
+        if (!profissionalRepository.existsById(profissionalId)) {
+            throw new RecursoNaoEncontradoException("Profissional não encontrado: " + profissionalId + ".");
+        }
+        List<Consulta> doProfissional = Consultas.filtrar(
+                consultaRepository.findAll(), CriteriosAtendimento.doProfissional(profissionalId));
+        List<Consulta> ordenadas = Consultas.ordenar(doProfissional, CriteriosAtendimento.MAIS_RECENTE_PRIMEIRO);
+        return Consultas.transformar(ordenadas, ConsultaResponse::de);
     }
 
     @Transactional(readOnly = true)

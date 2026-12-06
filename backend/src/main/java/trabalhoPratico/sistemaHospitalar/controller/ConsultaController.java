@@ -48,6 +48,11 @@ public class ConsultaController {
         return ResponseEntity.ok(consultaService.listar(status));
     }
 
+    @GetMapping("/profissional/{profissionalId}")
+    public ResponseEntity<List<ConsultaResponse>> listarPorProfissional(@PathVariable Long profissionalId) {
+        return ResponseEntity.ok(consultaService.listarPorProfissional(profissionalId));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<ConsultaResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(consultaService.buscarPorId(id));

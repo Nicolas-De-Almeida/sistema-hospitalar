@@ -232,6 +232,24 @@ class ConsultaServiceTest {
     }
 
     @Test
+    void listaConsultasDeUmProfissional() {
+        Consulta consulta = consultaAgendada();
+        Long profissionalId = 2L;
+        org.springframework.test.util.ReflectionTestUtils.setField(consulta.getProfissional(), "id", profissionalId);
+        when(profissionalRepository.existsById(profissionalId)).thenReturn(true);
+        when(consultaRepository.findAll()).thenReturn(List.of(consulta));
+
+        assertEquals(1, service.listarPorProfissional(profissionalId).size());
+        assertTrue(service.listarPorProfissional(profissionalId).stream()
+                .allMatch(item -> item.profissionalId().equals(profissionalId)));
+    }
+
+    @Test
+    void listarPorProfissionalInformaQuandoNaoExiste() {
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.listarPorProfissional(99L));
+    }
+
+    @Test
     void informaQuandoConsultaNaoExiste() {
         when(consultaRepository.findById(99L)).thenReturn(Optional.empty());
 
