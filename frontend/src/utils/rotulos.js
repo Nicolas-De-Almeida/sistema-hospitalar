@@ -117,6 +117,14 @@ export const TIPOS_CIRURGIA = {
     EMERGENCIA: 'Emergência',
 }
 
+// Salas do centro cirúrgico
+export const SALAS_CIRURGICAS = {
+    SALA_1: 'Sala 1',
+    SALA_2: 'Sala 2',
+    SALA_3: 'Sala 3',
+    SALA_4: 'Sala 4',
+}
+
 // Tipos de quarto (limite de leitos que o tipo permite)
 export const TIPOS_QUARTO = {
     ENFERMARIA: { texto: 'Enfermaria', limite: 6 },

@@ -4,6 +4,7 @@ import { X, Scissors } from 'lucide-react'
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import { agendarProcedimento, listarPacientes, listarProfissionais } from '../../services/hospitalService'
 import { dataHojeISO, formatarCpf, TIPOS_CIRURGIA } from '../../utils/rotulos'
+import { dataHojeISO, formatarCpf, SALAS_CIRURGICAS, TIPOS_CIRURGIA } from '../../utils/rotulos'
 
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
@@ -14,6 +15,7 @@ const FORMULARIO_VAZIO = {
     dataPrevista: '',
     horarioPrevisto: '',
     tipoCirurgia: '',
+    salaCirurgica: '',
     descricao: '',
     observacoesPreOperatorias: '',
 }
@@ -50,6 +52,7 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
                 dataPrevista: form.dataPrevista,
                 horarioPrevisto: form.horarioPrevisto,
                 tipoCirurgia: form.tipoCirurgia,
+                salaCirurgica: form.salaCirurgica,
                 descricao: form.descricao.trim(),
                 observacoesPreOperatorias: form.observacoesPreOperatorias.trim() || null,
             })
@@ -117,6 +120,16 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
                         <select required value={form.tipoCirurgia} onChange={atualizar('tipoCirurgia')} className={classeInput}>
                             <option value="">Selecione...</option>
                             {Object.entries(TIPOS_CIRURGIA).map(([valor, texto]) => (
+                                <option key={valor} value={valor}>{texto}</option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className={classeLabel}>Sala cirúrgica <span className="text-red-500">*</span></label>
+                        <select required value={form.salaCirurgica} onChange={atualizar('salaCirurgica')} className={classeInput}>
+                            <option value="">Selecione...</option>
+                            {Object.entries(SALAS_CIRURGICAS).map(([valor, texto]) => (
                                 <option key={valor} value={valor}>{texto}</option>
                             ))}
                         </select>
