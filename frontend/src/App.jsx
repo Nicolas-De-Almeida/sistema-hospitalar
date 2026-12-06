@@ -8,7 +8,7 @@ import PainelEmergencias from './pages/PainelEmergencias'
 import PainelProcedimentos from './pages/PainelProcedimentos'
 import Login from './pages/Login'
 import RotaProtegida from './components/RotaProtegida'
-
+import PainelAtendimentos from './pages/PainelAtendimentos'
 
 
 
@@ -28,14 +28,15 @@ export default function App() {
           <RotaProtegida>
             <Layout>
               <Routes>
-                <Route path="/" element={<PainelPrincipal/>} />
-                <Route path="/pacientes" element={<PainelPacientes/>} />
-                <Route path="/profissionais" element={<PainelProfissionais/>} />
-                <Route path="/consultas" element={<PainelConsultas/>} />
-                <Route path="/internacoes" element={<PainelInternacoes/>} />
-                <Route path="/quartos" element={<PainelQuartos/>} />
-                <Route path="/emergencias" element={<PainelEmergencias/>} />
-                <Route path="/procedimentos" element={<PainelProcedimentos/>} />
+                <Route path="/" element={<PainelPrincipal/>}/>
+                <Route path="/pacientes" element={<PainelPacientes/>}/>
+                <Route path="/profissionais" element={<PainelProfissionais/>}/>
+                <Route path="/consultas" element={<PainelConsultas/>}/>
+                <Route path="/internacoes" element={<PainelInternacoes/>}/>
+                <Route path="/quartos" element={<PainelQuartos/>}/>
+                <Route path="/emergencias" element={<PainelEmergencias/>}/>
+                <Route path="/procedimentos" element={<PainelProcedimentos/>}/>
+                <Route path="/atendimentos" element={<PainelAtendimentos/>}/>
               </Routes>
             </Layout>
           </RotaProtegida>
