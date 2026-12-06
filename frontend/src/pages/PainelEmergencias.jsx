@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Plus, Play, CircleCheck, ArrowUpDown } from 'lucide-react'
 import ModalRegistrarEmergencia from '../components/modals/ModalRegistrarEmergencia'
 import ModalIniciarEmergencia from '../components/modals/ModalIniciarEmergencia'
@@ -7,11 +7,20 @@ import ModalConcluirAtendimento from '../components/modals/ModalConcluirAtendime
 import LinhaEstado from '../components/LinhaEstado'
 import BadgeStatus from '../components/BadgeStatus'
 import BotaoAcao from '../components/BotaoAcao'
+import AbasFiltro from '../components/AbasFiltro'
 
 import { useDados } from '../hooks/useDados'
-import { listarEmergencias, concluirEmergencia } from '../services/hospitalService'
+import { listarEmergencias, listarFilaEmergencias, concluirEmergencia } from '../services/hospitalService'
 import { getIniciais } from '../utils/primeiraLetraMaiuscula'
 import { formatarData, formatarHora, estiloStatusEmergencia, estiloPrioridade } from '../utils/rotulos'
+
+// Maior prioridade primeiro, depois quem chegou antes
+const OPCOES_FILTRO = [
+    { valor: '', texto: 'Todas' },
+    { valor: 'FILA', texto: 'Fila de espera (por prioridade)' },
+    { valor: 'EM_ATENDIMENTO', texto: 'Em atendimento' },
+    { valor: 'CONCLUIDO', texto: 'Concluídas' },
+]
 
 export default function GestaoEmergencias() {
     const [modalNova, setModalNova] = useState(false)
@@ -20,7 +29,13 @@ export default function GestaoEmergencias() {
     const [reclassificando, setReclassificando] = useState(null)
     const [concluindo, setConcluindo] = useState(null)
 
-    const { dados: emergencias, carregando, erro, recarregar } = useDados(listarEmergencias)
+    const [filtro, setFiltro] = useState('')
+    const buscarEmergencias = useCallback(
+        () => (filtro === 'FILA' ? listarFilaEmergencias() : listarEmergencias()),
+        [filtro])
+    const { dados: todas, carregando, erro, recarregar } = useDados(buscarEmergencias)
+    const emergencias = todas.filter(
+        (emergencia) => !filtro || filtro === 'FILA' || emergencia.status === filtro)
 
     return (
         <div>
@@ -39,6 +54,9 @@ export default function GestaoEmergencias() {
                 <div className="p-5 border-b border-slate-100">
                     <h2 className="font-bold text-slate-800 text-base">Atendimentos de emergência</h2>
                     <p className="text-xs text-slate-400 mt-0.5">{emergencias.length} atendimentos encontrados</p>
+                    <div className="mt-3">
+                        <AbasFiltro valor={filtro} onChange={setFiltro} opcoes={OPCOES_FILTRO} />
+                    </div>
                 </div>
 
                 <div className="overflow-x-auto">
