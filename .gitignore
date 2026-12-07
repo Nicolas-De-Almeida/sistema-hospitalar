@@ -16,3 +16,5 @@ target/
 
 # Segredos
 .env
+
+scripts/.roteiro-ids
