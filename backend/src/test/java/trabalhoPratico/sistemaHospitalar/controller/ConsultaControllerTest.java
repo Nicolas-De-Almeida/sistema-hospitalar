@@ -168,4 +168,23 @@ class ConsultaControllerTest {
                 "Avaliação de rotina", status == StatusConsulta.CONCLUIDA ? "Paciente avaliado." : null,
                 status, status.getDescricao());
     }
+
+    @Test
+    void listaConsultasPorProfissional() throws Exception {
+        when(consultaService.listarPorProfissional(2L))
+                .thenReturn(List.of(response(StatusConsulta.AGENDADA)));
+
+        mockMvc.perform(get("/api/consultas/profissional/2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].profissionalId").value(2));
+    }
+
+    @Test
+    void listaConsultasPorProfissionalInexistenteRetorna404() throws Exception {
+        when(consultaService.listarPorProfissional(99L))
+                .thenThrow(new RecursoNaoEncontradoException("Profissional não encontrado: 99."));
+
+        mockMvc.perform(get("/api/consultas/profissional/99"))
+                .andExpect(status().isNotFound());
+    }
 }
