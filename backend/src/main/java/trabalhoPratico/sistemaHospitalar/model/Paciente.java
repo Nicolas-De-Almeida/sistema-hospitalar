@@ -16,6 +16,8 @@ import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 @Entity
 @Table(name = "pacientes")
 public class Paciente extends Pessoa {
+    
+    public static final int IDADE_MAXIMA_ANOS = 120;
 
     @Column(nullable = false, unique = true, length = 11)
     private String cpf;
@@ -108,6 +110,10 @@ public class Paciente extends Pessoa {
         exigir(dataNascimento, "data de nascimento");
         if (dataNascimento.isAfter(LocalDate.now())) {
             throw new RegraDeNegocioException("A data de nascimento não pode estar no futuro.");
+        }
+        if (dataNascimento.isBefore(LocalDate.now().minusYears(IDADE_MAXIMA_ANOS))) {
+            throw new RegraDeNegocioException(
+                    "A data de nascimento não pode ser de mais de " + IDADE_MAXIMA_ANOS + " anos atrás.");
         }
         this.dataNascimento = dataNascimento;
     }

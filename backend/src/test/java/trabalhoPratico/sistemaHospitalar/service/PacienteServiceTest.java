@@ -25,6 +25,7 @@ import trabalhoPratico.sistemaHospitalar.model.Endereco;
 import trabalhoPratico.sistemaHospitalar.model.Paciente;
 import trabalhoPratico.sistemaHospitalar.model.Atendimento;
 import trabalhoPratico.sistemaHospitalar.repository.PacienteRepository;
+import trabalhoPratico.sistemaHospitalar.exception.RegraDeNegocioException;
 
 class PacienteServiceTest {
 
@@ -55,6 +56,27 @@ class PacienteServiceTest {
         when(repository.existsByCpf("12345678901")).thenReturn(true);
 
         assertThrows(ConflitoException.class, () -> service.cadastrar(requestPadrao()));
+    }
+
+    @Test
+    void rejeitaDataDeNascimentoComMaisDe120Anos() {
+        PacienteRequest request = new PacienteRequest(
+                "Maria da Silva", "31999999999", "maria@exemplo.com", "123.456.789-01",
+                LocalDate.now().minusYears(121), enderecoPadrao());
+
+        assertThrows(RegraDeNegocioException.class, () -> service.cadastrar(request));
+    }
+
+    @Test
+    void aceitaPacienteComExatamente120Anos() {
+        when(repository.saveAndFlush(any(Paciente.class))).thenAnswer(invocacao -> invocacao.getArgument(0));
+        PacienteRequest request = new PacienteRequest(
+                "Maria da Silva", "31999999999", "maria@exemplo.com", "123.456.789-01",
+                LocalDate.now().minusYears(120), enderecoPadrao());
+
+        PacienteResponse resposta = service.cadastrar(request);
+
+        assertEquals("12345678901", resposta.cpf());
     }
 
     @Test
