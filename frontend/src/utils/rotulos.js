@@ -12,13 +12,23 @@ export function formatarHora(hora) {
     return hora ? hora.substring(0, 5) : '-'
 }
 
+function formatarISO(data) {
+    const mes = String(data.getMonth() + 1).padStart(2, '0')
+    const dia = String(data.getDate()).padStart(2, '0')
+    return `${data.getFullYear()}-${mes}-${dia}`
+}
+
 // Data de hoje no mesmo formato do back end ("aa-mm-dd"), no fuso do computador
 export function dataHojeISO() {
-    const agora = new Date()
-    const mes = String(agora.getMonth() + 1).padStart(2, '0')
-    const dia = String(agora.getDate()).padStart(2, '0')
-    return `${agora.getFullYear()}-${mes}-${dia}`
+    return formatarISO(new Date())
 }
+
+export function dataMinimaNascimentoISO() {
+    const limite = new Date()
+    limite.setFullYear(limite.getFullYear() - 120)
+    return formatarISO(limite)
+}
+
 
 // "2026-11-17T10:30:00" -> "17/11/2026 10:30"
 export function formatarDataHora(iso) {

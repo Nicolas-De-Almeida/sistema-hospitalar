@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { UFS, buscarEnderecoPorCep, listarCidades } from '../../services/localidades'
 import { cadastrarPaciente, atualizarPaciente } from '../../services/hospitalService'
 import { mascararCpf, mascararTelefone, mascararCep } from '../../utils/mascaras'
-
+import { dataMinimaNascimentoISO } from '../../utils/rotulos'
 // Classe repetida em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300'
 
@@ -118,6 +118,13 @@ export default function ModalPaciente({ isOpen, onClose, onSalvo, paciente = nul
 
     async function salvar(e) {
         e.preventDefault()
+    }
+    async function salvar(e) {
+        e.preventDefault()
+        if (form.dataNascimento < dataMinimaNascimentoISO()) {
+            setErro('A data de nascimento não pode ser de mais de 120 anos atrás.')
+            return
+        }
         setSalvando(true)
         setErro('')
 
