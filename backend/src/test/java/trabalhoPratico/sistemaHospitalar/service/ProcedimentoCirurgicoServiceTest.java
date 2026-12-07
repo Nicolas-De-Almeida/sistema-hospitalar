@@ -184,6 +184,20 @@ class ProcedimentoCirurgicoServiceTest {
         assertThrows(RecursoNaoEncontradoException.class, () -> service.buscarPorId(99L));
     }
 
+    @Test
+    void procedimentoCanceladoLiberaSalaParaNovoAgendamento() {
+        prepararAssociacoes(cirurgiaoComExpediente());
+        ProcedimentoCirurgico cancelado = procedimentoAgendado();
+        cancelado.cancelar();
+        when(procedimentoRepository.findBySalaCirurgica(SalaCirurgica.SALA_1))
+                .thenReturn(List.of(cancelado));
+
+        ProcedimentoCirurgicoResponse resposta = service.agendar(requestPadrao());
+
+        assertEquals(StatusProcedimento.AGENDADO, resposta.status());
+        assertEquals(SalaCirurgica.SALA_1, resposta.salaCirurgica());
+    }
+
     private void prepararAssociacoes(ProfissionalSaude profissional) {
         when(pacienteRepository.findById(1L)).thenReturn(Optional.of(paciente()));
         when(profissionalRepository.findById(2L)).thenReturn(Optional.of(profissional));
