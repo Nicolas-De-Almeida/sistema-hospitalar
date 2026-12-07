@@ -9,7 +9,7 @@ import PainelProcedimentos from './pages/PainelProcedimentos'
 import Login from './pages/Login'
 import RotaProtegida from './components/RotaProtegida'
 import PainelAtendimentos from './pages/PainelAtendimentos'
-
+import PainelIndicadores from './pages/PainelIndicadores'
 
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
@@ -37,6 +37,7 @@ export default function App() {
                 <Route path="/emergencias" element={<PainelEmergencias/>}/>
                 <Route path="/procedimentos" element={<PainelProcedimentos/>}/>
                 <Route path="/atendimentos" element={<PainelAtendimentos/>}/>
+                <Route path="/indicadores" element={<PainelIndicadores/>}/>
               </Routes>
             </Layout>
           </RotaProtegida>

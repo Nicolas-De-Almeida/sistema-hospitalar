@@ -94,3 +94,10 @@ export const listarAtendimentos = (filtros) => {
     })
     return api(`/atendimentos?${parametros}`)
 }
+
+// Indicadores
+export const indicadorConsultasRealizadas = (inicio, fim) =>
+    api(`/indicadores/consultas-realizadas?inicio=${inicio}&fim=${fim}`)
+export const indicadorAtendimentosPorModalidade = () => api('/indicadores/atendimentos-por-modalidade')
+export const indicadorAtendimentosPorProfissional = () => api('/indicadores/atendimentos-por-profissional')
+export const indicadorQuartos = () => api('/indicadores/quartos')
