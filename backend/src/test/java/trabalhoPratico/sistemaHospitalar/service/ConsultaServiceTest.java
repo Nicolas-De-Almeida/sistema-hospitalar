@@ -184,6 +184,15 @@ class ConsultaServiceTest {
     }
 
     @Test
+    void naoIniciaConsultaQueAindaNaoFoiConfirmada() {
+        Consulta consulta = consultaAgendada();
+        when(consultaRepository.findById(1L)).thenReturn(Optional.of(consulta));
+
+        assertThrows(RegraDeNegocioException.class, () -> service.iniciar(1L));
+        assertEquals(StatusConsulta.AGENDADA, consulta.getStatus());
+    }
+
+    @Test
     void concluirConsultaGravaObservacaoNoHistoricoMedico() {
         Consulta consulta = consultaAgendada();
         when(consultaRepository.findById(1L)).thenReturn(Optional.of(consulta));

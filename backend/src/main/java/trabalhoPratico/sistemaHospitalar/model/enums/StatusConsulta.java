@@ -21,7 +21,7 @@ public enum StatusConsulta {
     // Mapa das mudanças permitidas. Tudo que não está aqui é proibido.
     public boolean podeIrPara(StatusConsulta destino) {
         return switch (this) {
-            case AGENDADA -> destino == CONFIRMADA || destino == EM_ATENDIMENTO
+            case AGENDADA -> destino == CONFIRMADA
                     || destino == CANCELADA || destino == NAO_COMPARECEU;
             case CONFIRMADA -> destino == EM_ATENDIMENTO
                     || destino == CANCELADA || destino == NAO_COMPARECEU;

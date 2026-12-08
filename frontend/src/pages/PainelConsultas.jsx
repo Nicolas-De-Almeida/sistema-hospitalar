@@ -139,9 +139,11 @@ export default function GestaoConsultas() {
                                             )}
                                             {(consulta.status === 'AGENDADA' || consulta.status === 'CONFIRMADA') && (
                                                 <>
-                                                    <BotaoAcao titulo="Iniciar atendimento" desabilitado={ocupado} onClick={() => executar(() => iniciarConsulta(consulta.id))}>
-                                                        <Play className="w-4 h-4"/>
-                                                    </BotaoAcao>
+                                                    {consulta.status === 'CONFIRMADA' && (
+                                                        <BotaoAcao titulo="Iniciar atendimento" desabilitado={ocupado} onClick={() => executar(() => iniciarConsulta(consulta.id))}>
+                                                            <Play className="w-4 h-4"/>
+                                                        </BotaoAcao>
+                                                    )}
                                                     <BotaoAcao titulo="Remarcar" onClick={() => setConsultaRemarcando(consulta)}>
                                                         <CalendarClock className="w-4 h-4"/>
                                                     </BotaoAcao>
