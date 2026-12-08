@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { X, CircleCheck } from 'lucide-react'
+import { validando } from '../../utils/validacaoFormulario'
 
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
@@ -49,7 +50,7 @@ export default function ModalConcluirAtendimento({ isOpen, onClose, onSalvo, tit
                     <p className="text-xs text-slate-400 mt-1">Paciente: {nomePaciente}. O texto também entra no histórico médico.</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div>
                         <label className={classeLabel}>{rotuloObservacoes} (opcional)</label>
                         <textarea rows={4} maxLength={2000} value={observacoes} onChange={(e) => setObservacoes(e.target.value)} className={classeInput}/>

@@ -4,6 +4,7 @@ import { UFS, buscarEnderecoPorCep, listarCidades } from '../../services/localid
 import { cadastrarPaciente, atualizarPaciente } from '../../services/hospitalService'
 import { mascararCpf, mascararTelefone, mascararCep } from '../../utils/mascaras'
 import { dataMinimaNascimentoISO } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 // Classe repetida em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300'
 
@@ -177,7 +178,7 @@ export default function ModalPaciente({ isOpen, onClose, onSalvo, paciente = nul
                     </button>
                 </div>
 
-                <form onSubmit={salvar} className="overflow-y-auto flex-1">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="overflow-y-auto flex-1">
                     <div className="p-6 space-y-6">
                         <div>
                             <div className="flex items-center gap-2 mb-3">

@@ -3,6 +3,7 @@ import { X, Play } from 'lucide-react'
 
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import { iniciarEmergencia, listarProfissionais } from '../../services/hospitalService'
+import { validando } from '../../utils/validacaoFormulario'
 
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
@@ -53,7 +54,7 @@ export default function ModalIniciarEmergencia({ isOpen, onClose, onSalvo, emerg
                     <p className="text-xs text-slate-400 mt-1">Paciente: {emergencia.pacienteNome}</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div>
                         <label className={classeLabel}>Profissional responsável <span className="text-red-500">*</span></label>
                         <select required value={profissionalId} onChange={(e) => setProfissionalId(e.target.value)} className={classeInput}>

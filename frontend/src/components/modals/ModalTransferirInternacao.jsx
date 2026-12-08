@@ -3,6 +3,7 @@ import { X, ArrowRightLeft } from 'lucide-react'
 
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import { listarQuartosDisponiveis, transferirInternacao } from '../../services/hospitalService'
+import { validando } from '../../utils/validacaoFormulario'
 
 // Classes repetidas nos campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors'
@@ -60,7 +61,7 @@ export default function ModalTransferirInternacao({ isOpen, onClose, onSalvo, in
                     <p className="text-xs text-slate-400 mt-1">Escolha o novo quarto do paciente.</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-0.5">
                         <p className="text-xs text-slate-400">Paciente</p>
                         <p className="text-sm font-bold text-slate-800">{internacao.pacienteNome}</p>

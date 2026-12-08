@@ -3,6 +3,7 @@ import { X, Clock, Trash2 } from 'lucide-react'
 
 import { adicionarHorario, removerHorario } from '../../services/hospitalService'
 import { formatarHora } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 // Classes repetidas nos campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors'
@@ -131,7 +132,7 @@ export default function ModalHorarios({ isOpen, onClose, onSalvo, profissional }
                     </div>
 
                     {/* Formulário para adicionar um horário */}
-                    <form onSubmit={adicionar} className="space-y-3">
+                    <form noValidate onSubmit={validando(adicionar, setErro)} className="space-y-3">
                         <h3 className="text-xs font-bold tracking-wider text-slate-400 uppercase">Adicionar horário</h3>
 
                         <div>

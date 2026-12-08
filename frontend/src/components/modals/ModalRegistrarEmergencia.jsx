@@ -6,6 +6,7 @@ import ModalPaciente from './ModalPaciente'
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import { registrarEmergencia, listarPacientes } from '../../services/hospitalService'
 import { formatarCpf, PRIORIDADES_EMERGENCIA } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
@@ -66,7 +67,7 @@ export default function ModalRegistrarEmergencia({ isOpen, onClose, onSalvo }) {
                     <p className="text-xs text-slate-400 mt-1">O paciente entra na fila, ordenada pela prioridade.</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div>
                         <label className={classeLabel}>Paciente <span className="text-red-500">*</span></label>
                         <select required value={form.pacienteId} onChange={atualizar('pacienteId')} className={classeInput}>

@@ -3,6 +3,7 @@ import { X, Bed } from 'lucide-react'
 
 import { atualizarInternacao } from '../../services/hospitalService'
 import { formatarData } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 // Classes repetidas em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300'
@@ -62,7 +63,7 @@ export default function ModalEditarInternacao({ isOpen, onClose, onSalvo, intern
                     <p className="text-xs text-slate-400 mt-1">Você pode alterar a alta prevista e as observações.</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-0.5">
                         <p className="text-xs text-slate-400">Paciente</p>
                         <p className="text-sm font-bold text-slate-800">{internacao.pacienteNome}</p>

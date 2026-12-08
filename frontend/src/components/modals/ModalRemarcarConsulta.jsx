@@ -3,6 +3,7 @@ import { X, CalendarClock } from 'lucide-react'
 
 import { remarcarConsulta } from '../../services/hospitalService'
 import { dataHojeISO, formatarData, formatarHora } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 // Classes repetidas em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors'
@@ -60,7 +61,7 @@ export default function ModalRemarcarConsulta({ isOpen, onClose, onSalvo, consul
                     <p className="text-xs text-slate-400 mt-1">Escolha a nova data e o novo horário.</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl space-y-0.5">
                         <p className="text-xs text-slate-400">Paciente</p>
                         <p className="text-sm font-bold text-slate-800">{consulta.pacienteNome}</p>

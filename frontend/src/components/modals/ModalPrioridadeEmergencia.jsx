@@ -3,6 +3,7 @@ import { X, ArrowUpDown } from 'lucide-react'
 
 import { reclassificarEmergencia } from '../../services/hospitalService'
 import { PRIORIDADES_EMERGENCIA } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
@@ -50,7 +51,7 @@ export default function ModalPrioridadeEmergencia({ isOpen, onClose, onSalvo, em
                     <p className="text-xs text-slate-400 mt-1">Paciente: {emergencia.pacienteNome}</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div>
                         <label className={classeLabel}>Nova prioridade <span className="text-red-500">*</span></label>
                         <select required value={prioridade} onChange={(e) => setPrioridade(e.target.value)} className={classeInput}>

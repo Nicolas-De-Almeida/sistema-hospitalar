@@ -4,6 +4,7 @@ import { X, Calendar } from 'lucide-react'
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import { agendarConsulta, listarPacientes, listarProfissionaisDisponiveis } from '../../services/hospitalService'
 import { dataHojeISO, formatarCpf, OPCOES_ESPECIALIDADE } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 // Classes repetidas em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
@@ -122,7 +123,7 @@ export default function ModalAgendarConsulta({ isOpen, onClose, onSalvo, pacient
                     <p className="text-xs text-slate-400 mt-1">Preencha as informações para agendar.</p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form noValidate onSubmit={validando(salvar, setErro)} className="p-6 pt-4 space-y-4 overflow-y-auto">
                     {paciente ? (
                         <div className="p-3 bg-slate-50 border border-slate-100 rounded-xl">
                             <p className="text-xs text-slate-400">Paciente</p>

@@ -4,6 +4,7 @@ import { X } from 'lucide-react'
 import { adicionarHorario, atualizarProfissional, cadastrarProfissional } from '../../services/hospitalService'
 import { mascararRegistro, mascararTelefone, normalizarRegistro } from '../../utils/mascaras'
 import { AREAS_CIRURGICAS, DIAS_SEMANA, OPCOES_ESPECIALIDADE } from '../../utils/rotulos'
+import { validando } from '../../utils/validacaoFormulario'
 
 // Classe repetida em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2.5 border border-slate-200 rounded-lg text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-cyan-700 focus:ring-1 focus:ring-cyan-700 transition-colors'
@@ -161,7 +162,7 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
                     </div>
 
                     {/* O botão Salvar fica fora do <form>, por isso ele aponta para este id (atributo form) */}
-                    <form id="form-profissional" onSubmit={salvar} className="space-y-4">
+                    <form id="form-profissional" noValidate onSubmit={validando(salvar, setErro)} className="space-y-4">
 
                         <div>
                             <label className={classeLabel}>Nome completo <span className="text-red-500">*</span></label>

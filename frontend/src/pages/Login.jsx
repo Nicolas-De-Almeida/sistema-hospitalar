@@ -4,7 +4,7 @@ import { Mail, Lock, Eye, EyeOff, LogIn, AlertCircle } from 'lucide-react'
 
 import LogoHospital from '../assets/img/logo-hospital.png'
 import { login, estaLogado } from '../services/authService'
-
+import { validando } from '../utils/validacaoFormulario'
 export default function Login() {
     const navigate = useNavigate()
 
@@ -65,7 +65,7 @@ export default function Login() {
                         <p className="text-xs text-slate-400 mt-1">Use o e-mail e a senha cadastrados.</p>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form noValidate onSubmit={validando(handleSubmit, setErro)} className="space-y-4">
                         <div>
                             <label htmlFor="email" className="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
                             <div className="relative">
