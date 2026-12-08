@@ -279,3 +279,5 @@ Quarto ..> SituacaoQuarto
 - Uma emergência pode aguardar avaliação sem profissional; os outros atendimentos exigem responsável.
 - Uma internação associa paciente, profissional e quarto e ocupa uma vaga enquanto estiver ativa.
 - Endereço pertence ao paciente e registro clínico pertence ao atendimento.
+
+> **Nota:** o modelo evoluiu na Sprint 3 (sala cirúrgica, exceções personalizadas, transferência de quarto, usuário). Veja [DIAGRAMA-CLASSES-SPRINT-3.md](DIAGRAMA-CLASSES-SPRINT-3.md).

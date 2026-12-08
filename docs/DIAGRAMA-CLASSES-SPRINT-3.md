@@ -1,8 +1,8 @@
 # Diagrama de Classes — Sprint 3
 
-O diagrama representa o modelo de domínio implementado no backend. As camadas de API
-(`Controller`, `Service`, `Repository` e DTOs) não aparecem porque não fazem parte do
-modelo de domínio.
+Este é o diagrama **final**: ele representa o modelo de domínio como está implementado no
+backend (`backend/src/main/java/.../model`) e as classes utilitárias de `util`. As camadas de API
+(`Controller`, `Service`, `Repository` e DTOs) não aparecem porque não fazem parte do modelo de domínio.
 
 ```mermaid
 classDiagram
@@ -23,8 +23,10 @@ class Paciente {
   -String cpf
   -LocalDate dataNascimento
   -Endereco endereco
+  +int IDADE_MAXIMA_ANOS$
   +idade() int
   +possuiInternacaoAtiva() boolean
+  +possuiEmergenciaEmAberto() boolean
   +temConflitoEm(data, hora, ignorar) boolean
   +getConsultas() List~Consulta~
 }
@@ -48,7 +50,8 @@ class ProfissionalSaude {
   +temExpedienteEm(data, hora) boolean
   +temConflitoEm(data, hora, ignorar) boolean
   +disponivelEm(data, hora) boolean
-  +adicionarDisponibilidade(dia, inicio, fim, duracao)
+  +adicionarDisponibilidade(dia, inicio, fim, duracao) DisponibilidadeAtendimento
+  +removerDisponibilidade(disponibilidade)
 }
 
 class MedicoClinicoGeral {
@@ -75,6 +78,7 @@ class DisponibilidadeAtendimento {
 
 class Atendimento {
   <<abstract>>
+  +int DURACAO_MINUTOS$
   -Long id
   -LocalDate data
   -LocalTime horario
@@ -113,6 +117,7 @@ class AtendimentoEmergencia {
   -PrioridadeEmergencia prioridade
   -StatusEmergencia status
   -String queixaPrincipal
+  +isAguardandoAvaliacao() boolean
   +iniciarAvaliacao(profissional)
   +setPrioridade(prioridade)
   +concluir(observacoes)
@@ -167,6 +172,7 @@ class Usuario {
 }
 
 class Quarto {
+  +int ANDAR_MAXIMO$
   -Long id
   -String numero
   -int andar
@@ -288,6 +294,12 @@ class QuartoSemVagasException {
   <<exception>>
 }
 
+class Validacao {
+  <<utility>>
+  +exigirTexto(valor, campo) String
+  +exigir(valor, campo) T
+}
+
 class Consultas {
   <<utility>>
   +filtrar(itens, Predicate) List
@@ -318,6 +330,9 @@ Consulta <|-- ConsultaRotina
 Consulta <|-- ConsultaEspecializada
 Atendimento <|-- AtendimentoEmergencia
 Atendimento <|-- ProcedimentoCirurgico
+
+MedicoClinicoGeral ..> ConsultaEspecializada : encaminha
+Cirurgiao "1" <-- "0..*" ProcedimentoCirurgico : realiza
 
 Paciente "1" *-- "1" Endereco
 Paciente "1" <-- "0..*" Atendimento : paciente
@@ -360,22 +375,46 @@ CriteriosAtendimento ..> Atendimento : critérios sobre
 CriteriosAtendimento ..> Consulta : filtra período
 CriteriosAtendimento ..> AtendimentoEmergencia : ordena fila
 Consultas ..> CriteriosAtendimento : aplica critérios
+Pessoa ..> Validacao : valida campos
 ```
 
 ## O que mudou em relação à Sprint 2
 
 - `Paciente.temConflitoEm` e `Atendimento.ocupaPaciente` impedem dois atendimentos simultâneos do mesmo paciente.
-- `ProcedimentoCirurgico` passou a ter uma sala (`SalaCirurgica`) e a regra `ocupaSala`, que impede reserva dupla no mesmo período.
+- `Paciente.possuiEmergenciaEmAberto` impede duas emergências abertas ao mesmo tempo para o mesmo paciente.
+- `ProcedimentoCirurgico` passou a ter uma sala (`SalaCirurgica`) e a regra `ocupaSala`, que impede reserva dupla no mesmo período (janela `DURACAO_SALA_MINUTOS` = 120 min).
 - Três exceções personalizadas (`AtendimentoIndisponivelException`, `ProfissionalIncompativelException`, `QuartoSemVagasException`) herdam de `RegraDeNegocioException`.
-- As classes utilitárias `Consultas` e `CriteriosAtendimento` concentram as interfaces funcionais (`Predicate`, `Comparator`, `Function`) usadas nos filtros, ordenações e indicadores.
+- As classes utilitárias `Consultas` e `CriteriosAtendimento` concentram as interfaces funcionais (`Predicate`, `Comparator`, `Function`) usadas nos filtros, ordenações e indicadores; `Validacao` concentra as checagens de campo obrigatório.
 - Entram no diagrama `TransferenciaQuarto` (histórico de trocas de quarto) e `Usuario` (login).
+- `StatusConsulta`: uma consulta só pode ser iniciada depois de **confirmada** (`AGENDADA` não vai direto para `EM_ATENDIMENTO`).
+- `Quarto` valida o andar (0 a `ANDAR_MAXIMO` = 99) e `Paciente` valida a data de nascimento (não pode ser futura nem de mais de `IDADE_MAXIMA_ANOS` = 120 anos).
+
+## Ciclo de vida de uma consulta
+
+```mermaid
+stateDiagram-v2
+    [*] --> AGENDADA
+    AGENDADA --> CONFIRMADA : confirmar
+    AGENDADA --> CANCELADA : cancelar
+    AGENDADA --> NAO_COMPARECEU : registrarFalta
+    CONFIRMADA --> EM_ATENDIMENTO : iniciar
+    CONFIRMADA --> CANCELADA : cancelar
+    CONFIRMADA --> NAO_COMPARECEU : registrarFalta
+    EM_ATENDIMENTO --> CONCLUIDA : concluir
+    CONCLUIDA --> [*]
+    CANCELADA --> [*]
+    NAO_COMPARECEU --> [*]
+```
+
+`remarcar` só é permitido enquanto a consulta não estiver em atendimento nem finalizada, e mantém o status.
 
 ## Regras representadas
 
 - As modalidades de atendimento reutilizam atributos e comportamentos de `Atendimento`.
 - Consultas de rotina e especializadas compartilham o ciclo de estados de `Consulta`.
-- Cada categoria concreta de profissional possui responsabilidades próprias.
+- Cada categoria concreta de profissional possui responsabilidades próprias: o clínico geral encaminha, o especialista atende a sua especialidade e o cirurgião realiza procedimentos.
 - Uma emergência pode aguardar avaliação sem profissional e não ocupa a agenda de ninguém; os outros atendimentos exigem responsável.
-- Uma internação associa paciente, profissional e quarto e ocupa uma vaga enquanto estiver ativa.
+- Uma internação **não é** um atendimento: ela associa paciente, profissional e quarto, ocupa uma vaga enquanto estiver ativa e registra as trocas de quarto.
 - Endereço pertence ao paciente e registro clínico pertence ao atendimento.
 - Sala cirúrgica é um valor fixo (enum) do procedimento, não uma tabela.
+- `HistoricoMedico` não é uma entidade: é uma projeção (DTO) montada a partir do paciente, e por isso só aparecia no diagrama da Sprint 1.

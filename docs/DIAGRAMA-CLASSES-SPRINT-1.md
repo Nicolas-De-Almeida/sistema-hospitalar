@@ -166,3 +166,6 @@ HistoricoMedico ..> Paciente
 HistoricoMedico ..> Consulta
 HistoricoMedico ..> Internacao
 HistoricoMedico ..> RegistroClinico
+```
+
+> **Nota:** diagrama histórico da Sprint 1. Aqui `Internacao` ainda era um tipo de atendimento e os status de consulta tinham outros nomes (`REALIZADA`, `FALTOU`). O modelo final está em [DIAGRAMA-CLASSES-SPRINT-3.md](DIAGRAMA-CLASSES-SPRINT-3.md).
