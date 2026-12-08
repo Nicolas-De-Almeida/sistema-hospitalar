@@ -27,6 +27,7 @@ import trabalhoPratico.sistemaHospitalar.dto.ProfissionalResponse;
 import trabalhoPratico.sistemaHospitalar.dto.StatusProfissionalRequest;
 import trabalhoPratico.sistemaHospitalar.model.enums.Especialidade;
 import trabalhoPratico.sistemaHospitalar.service.ProfissionalService;
+import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
 
 @RestController
 @RequestMapping("/api/profissionais")
@@ -65,6 +66,11 @@ public class ProfissionalController {
     @GetMapping("/{id}")
     public ResponseEntity<ProfissionalResponse> buscarPorId(@PathVariable Long id) {
         return ResponseEntity.ok(profissionalService.buscarPorId(id));
+    }
+
+    @GetMapping("/{id}/procedimentos")
+    public ResponseEntity<List<ProcedimentoCirurgicoResponse>> listarProcedimentosRealizados(@PathVariable Long id) {
+        return ResponseEntity.ok(profissionalService.listarProcedimentosRealizados(id));
     }
 
     @PutMapping("/{id}")

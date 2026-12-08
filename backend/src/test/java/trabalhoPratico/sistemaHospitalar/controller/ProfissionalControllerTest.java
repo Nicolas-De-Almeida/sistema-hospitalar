@@ -35,6 +35,7 @@ import trabalhoPratico.sistemaHospitalar.exception.RecursoNaoEncontradoException
 import trabalhoPratico.sistemaHospitalar.model.enums.CategoriaProfissional;
 import trabalhoPratico.sistemaHospitalar.model.enums.Especialidade;
 import trabalhoPratico.sistemaHospitalar.service.ProfissionalService;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
 
 @WebMvcTest(ProfissionalController.class)
 class ProfissionalControllerTest {
@@ -170,6 +171,25 @@ class ProfissionalControllerTest {
         mockMvc.perform(delete("/api/profissionais/1"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensagem").value("Não é possível excluir um profissional que já possui atendimentos ou internações registrados."));
+    }
+
+    @Test
+    void listaProcedimentosRealizadosDoCirurgiao() throws Exception {
+        when(profissionalService.listarProcedimentosRealizados(3L)).thenReturn(List.of());
+
+        mockMvc.perform(get("/api/profissionais/3/procedimentos"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    @Test
+    void procedimentosDeQuemNaoECirurgiaoRetorna422() throws Exception {
+        when(profissionalService.listarProcedimentosRealizados(1L))
+                .thenThrow(new ProfissionalIncompativelException("Somente cirurgiões realizam procedimentos cirúrgicos."));
+
+        mockMvc.perform(get("/api/profissionais/1/procedimentos"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.mensagem").value("Somente cirurgiões realizam procedimentos cirúrgicos."));
     }
 
     private static ProfissionalResponse responsePadrao() {

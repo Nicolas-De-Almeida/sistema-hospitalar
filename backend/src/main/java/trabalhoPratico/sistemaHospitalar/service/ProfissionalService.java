@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.Comparator;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -27,6 +28,10 @@ import trabalhoPratico.sistemaHospitalar.model.enums.CategoriaProfissional;
 import trabalhoPratico.sistemaHospitalar.model.enums.Especialidade;
 import trabalhoPratico.sistemaHospitalar.repository.DisponibilidadeAtendimentoRepository;
 import trabalhoPratico.sistemaHospitalar.repository.ProfissionalSaudeRepository;
+import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
+import trabalhoPratico.sistemaHospitalar.model.ProcedimentoCirurgico;
+import trabalhoPratico.sistemaHospitalar.util.Consultas;
 
 @Service
 public class ProfissionalService {
@@ -72,6 +77,19 @@ public class ProfissionalService {
     @Transactional(readOnly = true)
     public ProfissionalResponse buscarPorId(Long id) {
         return ProfissionalResponse.de(buscarEntidade(id));
+    }
+
+    // Procedimentos já concluídos pelo cirurgião (data, paciente e descrição), do mais antigo para o mais recente
+    @Transactional(readOnly = true)
+    public List<ProcedimentoCirurgicoResponse> listarProcedimentosRealizados(Long id) {
+        if (!(buscarEntidade(id) instanceof Cirurgiao cirurgiao)) {
+            throw new ProfissionalIncompativelException("Somente cirurgiões realizam procedimentos cirúrgicos.");
+        }
+        List<ProcedimentoCirurgico> realizados = Consultas.ordenar(
+                cirurgiao.getProcedimentosRealizados(),
+                Comparator.comparing(ProcedimentoCirurgico::getDataEfetiva)
+                        .thenComparing(ProcedimentoCirurgico::getHorarioEfetivo));
+        return Consultas.transformar(realizados, ProcedimentoCirurgicoResponse::de);
     }
 
     @Transactional

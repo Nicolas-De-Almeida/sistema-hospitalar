@@ -12,6 +12,7 @@ import static org.mockito.Mockito.never;
 
 import java.time.DayOfWeek;
 import java.time.LocalTime;
+import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDate;
@@ -36,6 +37,14 @@ import trabalhoPratico.sistemaHospitalar.model.enums.Especialidade;
 import trabalhoPratico.sistemaHospitalar.model.Atendimento;
 import trabalhoPratico.sistemaHospitalar.repository.DisponibilidadeAtendimentoRepository;
 import trabalhoPratico.sistemaHospitalar.repository.ProfissionalSaudeRepository;
+import trabalhoPratico.sistemaHospitalar.dto.ProcedimentoCirurgicoResponse;
+import trabalhoPratico.sistemaHospitalar.exception.ProfissionalIncompativelException;
+import trabalhoPratico.sistemaHospitalar.model.Endereco;
+import trabalhoPratico.sistemaHospitalar.model.Paciente;
+import trabalhoPratico.sistemaHospitalar.model.ProcedimentoCirurgico;
+import trabalhoPratico.sistemaHospitalar.model.enums.SalaCirurgica;
+import trabalhoPratico.sistemaHospitalar.model.enums.TipoCirurgia;
+
 
 class ProfissionalServiceTest {
 
@@ -226,6 +235,48 @@ class ProfissionalServiceTest {
 
             assertThrows(RegraDeNegocioException.class, () -> service.cadastrar(request));
         }
+    }
+
+    @Test
+    void listaSomenteProcedimentosRealizadosPeloCirurgiao() {
+        Cirurgiao cirurgiao = cirurgiao();
+        cirurgiao.adicionarDisponibilidade(DayOfWeek.MONDAY, LocalTime.of(8, 0), LocalTime.of(18, 0), 30);
+        procedimento(cirurgiao, LocalTime.of(9, 0), "11111111111", "Colecistectomia");
+        ProcedimentoCirurgico concluido = procedimento(cirurgiao, LocalTime.of(14, 0), "22222222222", "Apendicectomia");
+        concluido.iniciar();
+        concluido.concluir("Sem intercorrências.");
+        when(repository.findById(3L)).thenReturn(Optional.of(cirurgiao));
+
+        List<ProcedimentoCirurgicoResponse> realizados = service.listarProcedimentosRealizados(3L);
+
+        assertEquals(1, realizados.size());
+        assertEquals("Apendicectomia", realizados.getFirst().descricao());
+        assertEquals("Maria Silva", realizados.getFirst().pacienteNome());
+        assertEquals(LocalDate.now(), realizados.getFirst().dataEfetiva());
+    }
+
+    @Test
+    void somenteCirurgiaoTemProcedimentosRealizados() {
+        when(repository.findById(1L)).thenReturn(Optional.of(clinico()));
+
+        assertThrows(ProfissionalIncompativelException.class, () -> service.listarProcedimentosRealizados(1L));
+    }
+
+    @Test
+    void procedimentosRealizadosInformaQuandoProfissionalNaoExiste() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(RecursoNaoEncontradoException.class, () -> service.listarProcedimentosRealizados(99L));
+    }
+
+    private static ProcedimentoCirurgico procedimento(Cirurgiao cirurgiao, LocalTime horario, String cpf, String descricao) {
+        Paciente paciente = new Paciente(
+                "Maria Silva", "31999999999", "maria@exemplo.com", cpf,
+                LocalDate.of(1990, 1, 1),
+                new Endereco("Rua A", "10", null, "Centro", "Belo Horizonte", "MG", "30110000"));
+        LocalDate segunda = LocalDate.now().with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+        return new ProcedimentoCirurgico(paciente, cirurgiao, segunda, horario,
+                descricao, TipoCirurgia.ELETIVA, SalaCirurgica.SALA_1, null);
     }
 
     private static ProfissionalRequest requestClinico() {
