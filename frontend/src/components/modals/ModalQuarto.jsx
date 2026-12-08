@@ -7,6 +7,10 @@ import { TIPOS_QUARTO } from '../../utils/rotulos'
 // Classes repetidas em todos os campos (assim só muda o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
+const classeAviso = 'text-xs font-semibold text-red-600 mt-1'
+
+const MAX_DIGITOS_NUMERO = 5
+const ANDAR_MAXIMO = 99
 
 // Estado inicial: vazio (novo quarto) ou preenchido com os dados do quarto (edição)
 function formularioInicial(quarto) {
@@ -18,10 +22,13 @@ function formularioInicial(quarto) {
     }
 }
 
-// Serve para cadastrar e para editar
+const avisosVazios = { numero: '', andar: '', capacidade: '' }
+
+// Serve para cadastrar e para editar. Devolve o quarto salvo para quem abriu o modal (onSalvo).
 export default function ModalQuarto({ isOpen, onClose, onSalvo, quarto = null }) {
     const editando = quarto !== null
     const [form, setForm] = useState(() => formularioInicial(quarto))
+    const [avisos, setAvisos] = useState(avisosVazios)
     const [salvando, setSalvando] = useState(false)
     const [erro, setErro] = useState('')
 
@@ -30,8 +37,43 @@ export default function ModalQuarto({ isOpen, onClose, onSalvo, quarto = null })
     // Cada tipo de quarto comporta um número máximo de pacientes
     const limite = TIPOS_QUARTO[form.tipo]?.limite
 
-    // Atualiza um campo: atualizar('numero') devolve a função que o onChange usa
-    const atualizar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
+    // Os campos de número só aceitam dígitos; o que sobrar é descartado e a pessoa é avisada
+    function mudarNumero(e) {
+        const texto = e.target.value
+        const digitos = texto.replace(/\D/g, '')
+        let aviso = ''
+        if (digitos !== texto) aviso = 'O número do quarto aceita apenas números.'
+        else if (digitos.length > MAX_DIGITOS_NUMERO) aviso = `O número do quarto tem no máximo ${MAX_DIGITOS_NUMERO} dígitos.`
+
+        setForm({ ...form, numero: digitos.slice(0, MAX_DIGITOS_NUMERO) })
+        setAvisos({ ...avisos, numero: aviso })
+    }
+
+    function mudarAndar(e) {
+        const texto = e.target.value
+        const digitos = texto.replace(/\D/g, '')
+        let aviso = ''
+        if (digitos !== texto) aviso = 'O andar aceita apenas números.'
+        else if (Number(digitos) > ANDAR_MAXIMO) aviso = `O andar vai de 0 a ${ANDAR_MAXIMO}.`
+
+        setForm({ ...form, andar: Number(digitos) > ANDAR_MAXIMO ? form.andar : digitos })
+        setAvisos({ ...avisos, andar: aviso })
+    }
+
+    function mudarCapacidade(e) {
+        const texto = e.target.value
+        const digitos = texto.replace(/\D/g, '').slice(0, 2)
+        let aviso = ''
+        let valor = digitos
+        if (digitos !== texto) aviso = 'A capacidade aceita apenas números.'
+        if (limite && Number(digitos) > limite) {
+            valor = String(limite)
+            aviso = `Esse tipo de quarto comporta no máximo ${limite} ${limite === 1 ? 'paciente' : 'pacientes'}.`
+        }
+
+        setForm({ ...form, capacidadeMaxima: valor })
+        setAvisos({ ...avisos, capacidade: aviso })
+    }
 
     // Ao trocar o tipo, a capacidade não pode passar do limite do novo tipo
     function trocarTipo(e) {
@@ -40,19 +82,30 @@ export default function ModalQuarto({ isOpen, onClose, onSalvo, quarto = null })
         const capacidade = Number(form.capacidadeMaxima)
         const ajustada = novoLimite && capacidade > novoLimite ? String(novoLimite) : form.capacidadeMaxima
         setForm({ ...form, tipo, capacidadeMaxima: ajustada })
+        setAvisos({ ...avisos, capacidade: '' })
     }
 
     // Limpa o formulário e fecha
     function fechar() {
         setForm(formularioInicial(quarto))
+        setAvisos(avisosVazios)
         setErro('')
         onClose()
     }
 
     async function salvar(e) {
         e.preventDefault()
-        setSalvando(true)
         setErro('')
+
+        if (!form.numero || form.andar === '' || !form.tipo || !form.capacidadeMaxima) {
+            setErro('Preencha todos os campos obrigatórios.')
+            return
+        }
+        if (Number(form.capacidadeMaxima) < 1) {
+            setErro('A capacidade deve ser de pelo menos 1 leito.')
+            return
+        }
+        setSalvando(true)
 
         const dados = {
             numero: form.numero.trim(),
@@ -62,12 +115,8 @@ export default function ModalQuarto({ isOpen, onClose, onSalvo, quarto = null })
         }
 
         try {
-            if (editando) {
-                await atualizarQuarto(quarto.id, dados)
-            } else {
-                await cadastrarQuarto(dados)
-            }
-            if (onSalvo) await onSalvo()
+            const salvo = editando ? await atualizarQuarto(quarto.id, dados) : await cadastrarQuarto(dados)
+            if (onSalvo) await onSalvo(salvo)
             fechar()
         } catch (e) {
             // Mostra a mensagem do back end ("Já existe um quarto cadastrado com este número")
@@ -95,21 +144,23 @@ export default function ModalQuarto({ isOpen, onClose, onSalvo, quarto = null })
                     </p>
                 </div>
 
-                <form onSubmit={salvar} className="p-6 pt-4 space-y-4 overflow-y-auto">
+                <form onSubmit={salvar} noValidate className="p-6 pt-4 space-y-4 overflow-y-auto">
                     <div className="grid grid-cols-2 gap-3">
                         <div>
                             <label className={classeLabel}>Número <span className="text-red-500">*</span></label>
-                            <input type="text" required maxLength={20} value={form.numero} onChange={atualizar('numero')} placeholder="Ex.: 101" className={classeInput}/>
+                            <input type="text" inputMode="numeric" value={form.numero} onChange={mudarNumero} placeholder="Ex.: 101" className={classeInput}/>
+                            {avisos.numero && <p className={classeAviso}>{avisos.numero}</p>}
                         </div>
                         <div>
                             <label className={classeLabel}>Andar <span className="text-red-500">*</span></label>
-                            <input type="number" required min={0} max={99} value={form.andar} onChange={atualizar('andar')} placeholder="Ex.: 1" className={classeInput}/>
+                            <input type="text" inputMode="numeric" value={form.andar} onChange={mudarAndar} placeholder="Ex.: 1" className={classeInput}/>
+                            {avisos.andar && <p className={classeAviso}>{avisos.andar}</p>}
                         </div>
                     </div>
 
                     <div>
                         <label className={classeLabel}>Tipo <span className="text-red-500">*</span></label>
-                        <select required value={form.tipo} onChange={trocarTipo} className={classeInput}>
+                        <select value={form.tipo} onChange={trocarTipo} className={classeInput}>
                             <option value="">Selecione...</option>
                             {Object.entries(TIPOS_QUARTO).map(([valor, { texto }]) => (
                                 <option key={valor} value={valor}>{texto}</option>
@@ -119,15 +170,8 @@ export default function ModalQuarto({ isOpen, onClose, onSalvo, quarto = null })
 
                     <div>
                         <label className={classeLabel}>Capacidade (leitos) <span className="text-red-500">*</span></label>
-                        <input
-                            type="number"
-                            required
-                            min={1}
-                            max={limite ?? undefined}
-                            value={form.capacidadeMaxima}
-                            onChange={atualizar('capacidadeMaxima')}
-                            placeholder="Ex.: 2"
-                            className={classeInput}/>
+                        <input type="text" inputMode="numeric" value={form.capacidadeMaxima} onChange={mudarCapacidade} placeholder="Ex.: 2" className={classeInput}/>
+                        {avisos.capacidade && <p className={classeAviso}>{avisos.capacidade}</p>}
                         <p className="text-xs text-slate-400 mt-1">
                             {limite ? `Esse tipo de quarto comporta no máximo ${limite} ${limite === 1 ? 'paciente' : 'pacientes'}.` : 'Escolha o tipo para ver o limite de leitos.'}
                         </p>
