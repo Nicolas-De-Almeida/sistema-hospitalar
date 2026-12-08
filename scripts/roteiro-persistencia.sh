@@ -42,9 +42,9 @@ criar() {
     local S; S=$(date +%s)
     PAC=$(post /api/pacientes '{"nome":"Paciente Roteiro","telefone":"31999990000","email":"roteiro'$S'@teste.com","cpf":"'${S: -10}'1","dataNascimento":"1990-05-10","endereco":{"logradouro":"Rua A","numero":"1","bairro":"Centro","cidade":"Belo Horizonte","uf":"MG","cep":"30110000"}}')
     PAC2=$(post /api/pacientes '{"nome":"Paciente Dois","telefone":"31999990001","email":"dois'$S'@teste.com","cpf":"'${S: -10}'2","dataNascimento":"1991-06-11","endereco":{"logradouro":"Rua B","numero":"2","bairro":"Centro","cidade":"Belo Horizonte","uf":"MG","cep":"30110000"}}')
-    CLI=$(post /api/profissionais '{"nome":"Dra. Clinica","telefone":"31999991111","email":"cli'$S'@teste.com","registroProfissional":"CRM-'$S'-1","categoria":"CLINICO_GERAL"}')
-    CIR=$(post /api/profissionais '{"nome":"Dr. Cirurgiao","telefone":"31999992222","email":"cir'$S'@teste.com","registroProfissional":"CRM-'$S'-2","categoria":"CIRURGIAO","areaCirurgica":"Cirurgia geral"}')
-    CLI2=$(post /api/profissionais '{"nome":"Dr. Clinico Dois","telefone":"31999993333","email":"cli2'$S'@teste.com","registroProfissional":"CRM-'$S'-3","categoria":"CLINICO_GERAL"}')
+    CLI=$(post /api/profissionais '{"nome":"Dra. Clinica","telefone":"31999991111","email":"cli'$S'@teste.com","registroProfissional":"CRM-MG '${S: -6}'1","categoria":"CLINICO_GERAL"}')
+    CIR=$(post /api/profissionais '{"nome":"Dr. Cirurgiao","telefone":"31999992222","email":"cir'$S'@teste.com","registroProfissional":"CRM-MG '${S: -6}'2","categoria":"CIRURGIAO","areaCirurgica":"Cirurgia geral"}')
+    CLI2=$(post /api/profissionais '{"nome":"Dr. Clinico Dois","telefone":"31999993333","email":"cli2'$S'@teste.com","registroProfissional":"CRM-MG '${S: -6}'3","categoria":"CLINICO_GERAL"}')
     for P in $CLI $CLI2 $CIR; do
         post /api/profissionais/$P/disponibilidades '{"diaSemana":"'$DIA'","horaInicio":"08:00","horaFim":"18:00","duracaoConsultaMin":30}' >/dev/null
     done
