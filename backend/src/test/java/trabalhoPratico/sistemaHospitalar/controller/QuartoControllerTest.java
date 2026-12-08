@@ -67,6 +67,28 @@ class QuartoControllerTest {
     }
 
     @Test
+    void numeroComLetrasRetorna400() throws Exception {
+        mockMvc.perform(post("/api/quartos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "numero": "A101", "andar": 1, "capacidadeMaxima": 2, "tipo": "APARTAMENTO" }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("O número do quarto deve ter apenas números (até 5 dígitos)."));
+    }
+
+    @Test
+    void andarAcimaDe99Retorna400() throws Exception {
+        mockMvc.perform(post("/api/quartos")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                { "numero": "101", "andar": 100, "capacidadeMaxima": 2, "tipo": "APARTAMENTO" }
+                                """))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("O andar deve ser no máximo 99."));
+    }
+
+    @Test
     void numeroDuplicadoRetorna409() throws Exception {
         when(quartoService.cadastrar(any(QuartoRequest.class)))
                 .thenThrow(new ConflitoException("Número duplicado."));

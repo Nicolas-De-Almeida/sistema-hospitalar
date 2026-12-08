@@ -37,19 +37,19 @@ class ApiSprint2IntegrationTest {
 
         String pacienteJson = """
                 {
-                  "nome": "Paciente Integração",
-                  "telefone": "31999990000",
-                  "email": "paciente.integracao@hospital.com",
-                  "cpf": "98765432100",
-                  "dataNascimento": "1990-05-10",
-                  "endereco": {
-                    "logradouro": "Rua dos Testes",
-                    "numero": "100",
-                    "bairro": "Centro",
-                    "cidade": "Belo Horizonte",
-                    "uf": "MG",
-                    "cep": "30110000"
-                  }
+                    "nome": "Paciente Integração",
+                    "telefone": "31999990000",
+                    "email": "paciente.integracao@hospital.com",
+                    "cpf": "98765432100",
+                    "dataNascimento": "1990-05-10",
+                    "endereco": {
+                        "logradouro": "Rua dos Testes",
+                        "numero": "100",
+                        "bairro": "Centro",
+                        "cidade": "Belo Horizonte",
+                        "uf": "MG",
+                        "cep": "30110000"
+                    }
                 }
                 """;
         long pacienteId = postarEObterId("/api/pacientes", pacienteJson);
@@ -61,31 +61,31 @@ class ApiSprint2IntegrationTest {
 
         long clinicoId = postarEObterId("/api/profissionais", """
                 {
-                  "nome": "Dra. Clínica",
-                  "telefone": "31999991111",
-                  "email": "clinica@hospital.com",
-                  "registroProfissional": "CRM-MG-10001",
-                  "categoria": "CLINICO_GERAL"
+                    "nome": "Dra. Clínica",
+                    "telefone": "31999991111",
+                    "email": "clinica@hospital.com",
+                    "registroProfissional": "CRM-MG-10001",
+                    "categoria": "CLINICO_GERAL"
                 }
                 """);
 
         long cirurgiaoId = postarEObterId("/api/profissionais", """
                 {
-                  "nome": "Dr. Cirurgião",
-                  "telefone": "31999992222",
-                  "email": "cirurgiao@hospital.com",
-                  "registroProfissional": "CRM-MG-20002",
-                  "categoria": "CIRURGIAO",
-                  "areaCirurgica": "Cirurgia geral"
+                    "nome": "Dr. Cirurgião",
+                    "telefone": "31999992222",
+                    "email": "cirurgiao@hospital.com",
+                    "registroProfissional": "CRM-MG-20002",
+                    "categoria": "CIRURGIAO",
+                    "areaCirurgica": "Cirurgia geral"
                 }
                 """);
 
         String disponibilidadeJson = """
                 {
-                  "diaSemana": "%s",
-                  "horaInicio": "08:00",
-                  "horaFim": "18:00",
-                  "duracaoConsultaMin": 30
+                    "diaSemana": "%s",
+                    "horaInicio": "08:00",
+                    "horaFim": "18:00",
+                    "duracaoConsultaMin": 30
                 }
                 """.formatted(diaSemana);
         postarEObterId("/api/profissionais/" + clinicoId + "/disponibilidades", disponibilidadeJson);
@@ -93,21 +93,21 @@ class ApiSprint2IntegrationTest {
 
         long quartoId = postarEObterId("/api/quartos", """
                 {
-                  "numero": "INT-101",
-                  "andar": 1,
-                  "capacidadeMaxima": 1,
-                  "tipo": "UTI"
+                    "numero": "9101",
+                    "andar": 1,
+                    "capacidadeMaxima": 1,
+                    "tipo": "UTI"
                 }
                 """);
 
         long consultaId = postarEObterId("/api/consultas", """
                 {
-                  "pacienteId": %d,
-                  "profissionalId": %d,
-                  "modalidade": "ROTINA",
-                  "data": "%s",
-                  "horario": "09:00",
-                  "motivo": "Avaliação clínica integrada"
+                    "pacienteId": %d,
+                    "profissionalId": %d,
+                    "modalidade": "ROTINA",
+                    "data": "%s",
+                    "horario": "09:00",
+                    "motivo": "Avaliação clínica integrada"
                 }
                 """.formatted(pacienteId, clinicoId, dataAgendamento));
 
@@ -125,12 +125,12 @@ class ApiSprint2IntegrationTest {
 
         long internacaoId = postarEObterId("/api/internacoes", """
                 {
-                  "pacienteId": %d,
-                  "profissionalId": %d,
-                  "quartoId": %d,
-                  "dataEntrada": "%s",
-                  "dataPrevistaAlta": "%s",
-                  "observacoes": "Internação para observação"
+                    "pacienteId": %d,
+                    "profissionalId": %d,
+                    "quartoId": %d,
+                    "dataEntrada": "%s",
+                    "dataPrevistaAlta": "%s",
+                    "observacoes": "Internação para observação"
                 }
                 """.formatted(
                         pacienteId,
@@ -157,9 +157,9 @@ class ApiSprint2IntegrationTest {
 
         long emergenciaId = postarEObterId("/api/emergencias", """
                 {
-                  "pacienteId": %d,
-                  "prioridade": "CRITICA",
-                  "queixaPrincipal": "Dor intensa"
+                    "pacienteId": %d,
+                    "prioridade": "CRITICA",
+                    "queixaPrincipal": "Dor intensa"
                 }
                 """.formatted(pacienteId));
 
@@ -180,14 +180,14 @@ class ApiSprint2IntegrationTest {
 
         long procedimentoId = postarEObterId("/api/procedimentos", """
                 {
-                  "pacienteId": %d,
-                  "cirurgiaoId": %d,
-                  "dataPrevista": "%s",
-                  "horarioPrevisto": "11:00",
-                  "descricao": "Procedimento cirúrgico integrado",
-                  "tipoCirurgia": "ELETIVA",
-                  "salaCirurgica": "SALA_1",
-                  "observacoesPreOperatorias": "Jejum confirmado"
+                    "pacienteId": %d,
+                    "cirurgiaoId": %d,
+                    "dataPrevista": "%s",
+                    "horarioPrevisto": "11:00",
+                    "descricao": "Procedimento cirúrgico integrado",
+                    "tipoCirurgia": "ELETIVA",
+                    "salaCirurgica": "SALA_1",
+                    "observacoesPreOperatorias": "Jejum confirmado"
                 }
                 """.formatted(pacienteId, cirurgiaoId, dataAgendamento));
 
