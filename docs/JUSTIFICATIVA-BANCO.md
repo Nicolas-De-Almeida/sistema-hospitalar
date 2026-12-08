@@ -1,8 +1,18 @@
 # Justificativa técnica do banco de dados
 
-O Sistema Hospitalar usa **MySQL 8** como banco de dados, acessado pelo Spring Data JPA.
-Este documento explica por que o grupo escolheu um banco relacional e não um banco
-NoSQL como o MongoDB.
+O Sistema Hospitalar usa **MySQL 8** como banco de dados, acessado pelo Spring Data JPA
+(Hibernate). Este documento explica por que o grupo escolheu um banco relacional e não um
+banco NoSQL como o MongoDB, e como o banco é configurado.
+
+## Resumo da decisão
+
+| Critério | MySQL (escolhido) | MongoDB |
+|---|---|---|
+| Relacionamentos (paciente, profissional, quarto, atendimento) | chaves estrangeiras garantidas pelo banco | referências mantidas só pelo código |
+| Regras de capacidade e conflito de horário | transações e bloqueio | exigiria cuidado extra para consistência |
+| Herança de classes | mapeada em tabela única pelo JPA | documentos duplicados ou polimórficos |
+| Filtros e contagens dos indicadores | SQL / JPQL | agregações, sem ganho para este caso |
+| Integração com Spring | Spring Data JPA, maduro | Spring Data MongoDB, outro modelo de acesso |
 
 ## 1. Os dados são fortemente relacionados
 
@@ -46,8 +56,30 @@ estruturados. Esse é o tipo de trabalho para o qual um banco relacional foi fei
 
 ## 5. Ecossistema e facilidade de uso
 
-O Spring Boot e o Spring Data JPA têm suporte maduro ao MySQL. Com o Docker, o banco sobe com um único comando (veja o
-README), o que facilita rodar o projeto em qualquer máquina.
+O Spring Boot e o Spring Data JPA têm suporte maduro ao MySQL. O banco pode ser instalado
+direto na máquina (por exemplo, `brew install mysql` no Mac) ou subir com Docker em um único
+comando (veja o README). Para quem não quer instalar nada, existe o perfil `dev` com H2 em memória.
+
+## Perfis de configuração
+
+| Perfil | Arquivo | Banco | `ddl-auto` | Dados |
+|---|---|---|---|---|
+| `dev` (padrão) | `application-dev.properties` | H2 em memória (`MODE=MySQL`) | `create-drop` | apagados ao parar |
+| `mysql` | `application-mysql.properties` | MySQL 8 em `localhost:3306`, banco `sistema_hospitalar` | `update` | continuam salvos |
+
+- O usuário e a senha do MySQL vêm das variáveis de ambiente `DB_USER` (padrão `root`) e `DB_PASSWORD`; **a senha não fica no repositório**.
+- `createDatabaseIfNotExist=true` cria o banco `sistema_hospitalar` na primeira execução.
+- Cada máquina tem o seu próprio MySQL: os dados de um integrante não aparecem para os outros. Para o grupo compartilhar dados seria preciso um servidor de banco comum.
+- Os **testes automatizados sempre usam H2**, nunca o MySQL, então rodam em qualquer máquina e não alteram dados reais.
+
+## Modelo de tabelas
+
+- `pacientes` e `profissionais_saude` (herança de `Pessoa`; `profissionais_saude` guarda médicos clínicos, especialistas e cirurgiões);
+- `atendimentos` (tabela única com a coluna discriminadora `modalidade`: consulta de rotina, consulta especializada, emergência e procedimento cirúrgico);
+- `disponibilidades_atendimento` (expediente dos profissionais);
+- `registros_clinicos` (anotações de cada atendimento);
+- `internacoes`, `quartos` e `transferencias_quarto`;
+- `usuarios` (login, senha guardada como hash BCrypt).
 
 ## Por que não o MongoDB
 
@@ -67,5 +99,6 @@ Foi feito um roteiro de persistência no MySQL (`scripts/roteiro-persistencia.sh
 
 Tabelas criadas: `atendimentos`, `disponibilidades_atendimento`, `internacoes`,
 `pacientes`, `profissionais_saude`, `quartos`, `registros_clinicos`,
-`transferencias_quarto` e `usuarios`. A sala cirúrgica não é uma tabela: é um valor fixo
+`transferencias_quarto` e `usuarios`. O endereço do paciente é um objeto embutido
+(`@Embeddable`), por isso não tem tabela própria. A sala cirúrgica não é uma tabela: é um valor fixo
 (`SALA_1` a `SALA_4`) guardado na coluna `sala_cirurgica` da tabela `atendimentos`.
