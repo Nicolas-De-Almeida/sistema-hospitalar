@@ -28,9 +28,12 @@ function formularioInicial(profissional) {
 }
 
 // Serve para cadastrar e para editar
-export default function ModalProfissional({ isOpen, onClose, onSalvo, profissional = null }) {
+export default function ModalProfissional({ isOpen, onClose, onSalvo, profissional = null, categoriaInicial = '' }) {
     const editando = profissional !== null
-    const [form, setForm] = useState(() => formularioInicial(profissional))
+    const [form, setForm] = useState(() => ({
+        ...formularioInicial(profissional),
+        categoria: profissional?.categoria ?? categoriaInicial,
+    }))
     const [salvando, setSalvando] = useState(false)
     const [erro, setErro] = useState('')
     const [avisoRegistro, setAvisoRegistro] = useState('')

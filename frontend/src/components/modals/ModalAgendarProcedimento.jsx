@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { X, Scissors } from 'lucide-react'
+import { X, Scissors, Plus } from 'lucide-react'
 
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import { agendarProcedimento, listarPacientes, listarProfissionais } from '../../services/hospitalService'
 import { dataHojeISO, formatarCpf, SALAS_CIRURGICAS, TIPOS_CIRURGIA } from '../../utils/rotulos'
 import { validando } from '../../utils/validacaoFormulario'
+import ModalProfissional from './ModalProfissional'
 
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300 disabled:bg-slate-50 disabled:text-slate-400'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
@@ -24,6 +25,8 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
     const [form, setForm] = useState(FORMULARIO_VAZIO)
     const [salvando, setSalvando] = useState(false)
     const [erro, setErro] = useState('')
+    // Modal aberto por cima deste, para cadastrar um cirurgião que ainda não existe
+    const [criandoCirurgiao, setCriandoCirurgiao] = useState(false)
 
     const pacientes = useDadosAoAbrir(isOpen, listarPacientes)
     const profissionais = useDadosAoAbrir(isOpen, listarProfissionais)
@@ -34,6 +37,12 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
     const cirurgioes = profissionais.dados.filter((p) => p.categoria === 'CIRURGIAO' && p.ativo)
 
     const atualizar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
+
+    // Depois de cadastrar, atualiza a lista e já deixa o cirurgião novo selecionado
+    async function aoCriarCirurgiao(novo) {
+        await profissionais.recarregar()
+        if (novo?.categoria === 'CIRURGIAO') setForm((atual) => ({ ...atual, cirurgiaoId: String(novo.id) }))
+    }
 
     function fechar() {
         setForm(FORMULARIO_VAZIO)
@@ -94,7 +103,12 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
                     </div>
 
                     <div>
-                        <label className={classeLabel}>Cirurgião <span className="text-red-500">*</span></label>
+                        <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-semibold text-slate-700">Cirurgião <span className="text-red-500">*</span></label>
+                            <button type="button" onClick={() => setCriandoCirurgiao(true)} className="flex items-center gap-1 text-xs font-semibold text-cyan-800 hover:text-cyan-900 cursor-pointer">
+                                <Plus className="w-3.5 h-3.5"/> Novo cirurgião
+                            </button>
+                        </div>
                         <select required value={form.cirurgiaoId} onChange={atualizar('cirurgiaoId')} className={classeInput}>
                             <option value="">{profissionais.carregando ? 'Carregando...' : 'Selecione...'}</option>
                             {cirurgioes.map((p) => (
@@ -102,6 +116,9 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
                             ))}
                         </select>
                         {profissionais.erro && <p className="text-xs text-red-600 mt-1">{profissionais.erro}</p>}
+                        {!profissionais.carregando && !profissionais.erro && cirurgioes.length === 0 && (
+                            <p className="text-xs text-slate-400 mt-1">Nenhum cirurgião cadastrado.</p>
+                        )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
@@ -159,6 +176,10 @@ export default function ModalAgendarProcedimento({ isOpen, onClose, onSalvo }) {
                     </div>
                 </form>
             </div>
+
+            {criandoCirurgiao && (
+                <ModalProfissional isOpen categoriaInicial="CIRURGIAO" onClose={() => setCriandoCirurgiao(false)} onSalvo={aoCriarCirurgiao}/>
+            )}
         </div>
     )
 }
