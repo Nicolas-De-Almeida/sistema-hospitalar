@@ -48,7 +48,7 @@ criar() {
     for P in $CLI $CLI2 $CIR; do
         post /api/profissionais/$P/disponibilidades '{"diaSemana":"'$DIA'","horaInicio":"08:00","horaFim":"18:00","duracaoConsultaMin":30}' >/dev/null
     done
-    QUA=$(post /api/quartos '{"numero":"R'${S: -5}'","andar":1,"capacidadeMaxima":1,"tipo":"UTI"}')
+    QUA=$(post /api/quartos '{"numero":"'${S: -5}'","andar":1,"capacidadeMaxima":1,"tipo":"UTI"}')
     CON=$(post /api/consultas '{"pacienteId":'$PAC',"profissionalId":'$CLI',"modalidade":"ROTINA","data":"'$DATA'","horario":"09:00","motivo":"Roteiro de persistencia"}')
     INT=$(post /api/internacoes '{"pacienteId":'$PAC',"profissionalId":'$CLI',"quartoId":'$QUA',"dataEntrada":"'$HOJE'","dataPrevistaAlta":"'$DATA'","observacoes":"Roteiro"}')
     EME=$(post /api/emergencias '{"pacienteId":'$PAC2',"prioridade":"CRITICA","queixaPrincipal":"Roteiro"}')
