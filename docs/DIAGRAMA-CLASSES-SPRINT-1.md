@@ -7,83 +7,87 @@ histórico médico (`HistoricoMedico`).
 
 ```mermaid
 classDiagram
-direction LR
+direction TB
 
 class Pessoa {
   <<abstract>>
-  -Long id
-  -String nome
-  -String telefone
-  -String email
+  -id : Long
+  -nome : String
+  -telefone : String
+  -email : String
 }
 
 class Paciente {
-  -String cpf
-  -LocalDate dataNascimento
+  -cpf : String
+  -dataNascimento : LocalDate
   +idade() int
 }
 
 class Endereco {
   <<value object>>
-  -String logradouro
-  -String numero
-  -String complemento
-  -String bairro
-  -String cidade
-  -String uf
-  -String cep
+  -logradouro : String
+  -numero : String
+  -complemento : String
+  -bairro : String
+  -cidade : String
+  -uf : String
+  -cep : String
 }
 
 class ProfissionalSaude {
-  -String registroProfissional
-  -boolean ativo
-  +disponivelEm(data, hora) boolean
+  -registroProfissional : String
+  -especialidade : Especialidade
+  -ativo : boolean
+  +disponivelEm(data : LocalDate, hora : LocalTime) boolean
 }
 
 class DisponibilidadeAtendimento {
-  -Long id
-  -DayOfWeek diaSemana
-  -LocalTime horaInicio
-  -LocalTime horaFim
-  -int duracaoConsultaMin
+  -id : Long
+  -diaSemana : DayOfWeek
+  -horaInicio : LocalTime
+  -horaFim : LocalTime
+  -duracaoConsultaMin : int
 }
 
 class Atendimento {
   <<abstract>>
-  -Long id
-  -String observacoes
-  -LocalDateTime criadoEm
+  -id : Long
+  -observacoes : String
+  -criadoEm : LocalDateTime
 }
 
 class Consulta {
-  -LocalDate data
-  -LocalTime horario
-  -String motivo
+  -data : LocalDate
+  -horario : LocalTime
+  -motivo : String
+  -status : StatusConsulta
   +cancelar() void
-  +remarcar(data, horario) void
-  +realizar(obs) void
+  +remarcar(data : LocalDate, horario : LocalTime) void
+  +realizar(obs : String) void
   +registrarFalta() void
 }
 
 class RegistroClinico {
-  -Long id
-  -LocalDateTime dataHora
-  -String descricao
+  -id : Long
+  -tipo : TipoRegistro
+  -dataHora : LocalDateTime
+  -descricao : String
 }
 
 class Internacao {
-  -Long id
-  -LocalDate dataEntrada
-  -LocalDate dataPrevistaAlta
-  -LocalDate dataEfetivaAlta
-  +darAlta(data) void
+  -id : Long
+  -dataEntrada : LocalDate
+  -dataPrevistaAlta : LocalDate
+  -dataEfetivaAlta : LocalDate
+  -status : StatusInternacao
+  +darAlta(data : LocalDate) void
 }
 
 class Quarto {
-  -Long id
-  -String numero
-  -int andar
-  -int capacidadeMaxima
+  -id : Long
+  -numero : String
+  -andar : int
+  -capacidadeMaxima : int
   +ocupacaoAtual() int
   +temVaga() boolean
   +situacao() SituacaoQuarto
@@ -91,6 +95,10 @@ class Quarto {
 
 class HistoricoMedico {
   <<DTO>>
+  -paciente : Paciente
+  -consultas : List~Consulta~
+  -internacoes : List~Internacao~
+  -registros : List~RegistroClinico~
   +getPaciente() Paciente
   +getConsultas() List~Consulta~
   +getInternacoes() List~Internacao~
@@ -141,20 +149,20 @@ Atendimento <|-- Consulta
 Atendimento <|-- Internacao
 
 Paciente "1" *-- "1" Endereco
-Paciente "1" <-- "0..*" Atendimento : paciente
-ProfissionalSaude "1" <-- "0..*" Atendimento : responsavel
+Paciente "1" <-- "0..*" Atendimento
+ProfissionalSaude "1" <-- "0..*" Atendimento
 ProfissionalSaude "1" *-- "0..*" DisponibilidadeAtendimento
 Atendimento "1" *-- "0..*" RegistroClinico
 
 Internacao "0..*" --> "1" Quarto
 
-ProfissionalSaude --> Especialidade : especialidade
-Consulta --> StatusConsulta : status
-RegistroClinico --> TipoRegistro : tipo
-Internacao --> StatusInternacao : status
-Quarto ..> SituacaoQuarto : calcula
+ProfissionalSaude --> Especialidade
+Consulta --> StatusConsulta
+RegistroClinico --> TipoRegistro
+Internacao --> StatusInternacao
+Quarto ..> SituacaoQuarto
 
-HistoricoMedico --> "1" Paciente : paciente
-HistoricoMedico --> "0..*" Consulta : consultas
-HistoricoMedico --> "0..*" Internacao : internacoes
-HistoricoMedico --> "0..*" RegistroClinico : registros
+HistoricoMedico ..> Paciente
+HistoricoMedico ..> Consulta
+HistoricoMedico ..> Internacao
+HistoricoMedico ..> RegistroClinico
