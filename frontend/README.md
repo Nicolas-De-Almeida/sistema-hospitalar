@@ -1,16 +1,77 @@
-# React + Vite
+# Front-end — Sistema Hospitalar
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web em **React 19** com **Vite**, **Tailwind CSS v4** e **React Router**. Consome a API do back-end (`/api`).
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js e npm
+- Back-end rodando em `http://localhost:8080` (veja [`../backend/README.md`](../backend/README.md))
 
-## React Compiler
+## Como rodar
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-## Expanding the ESLint configuration
+Abra `http://localhost:5173`. Login de teste: `admin@hospital.com` / `admin123`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | servidor de desenvolvimento com recarga automática |
+| `npm run build` | gera a versão de produção em `dist/` |
+| `npm run preview` | serve o build localmente |
+| `npm run lint` | roda o ESLint |
+
+O `vite.config.js` tem um **proxy**: tudo que o front pede em `/api` é repassado para `http://localhost:8080`, evitando problemas de CORS. Reinicie o `npm run dev` se mudar esse arquivo.
+
+## Telas
+
+| Rota | Tela | O que faz |
+|---|---|---|
+| `/login` | Login | autenticação (fora do layout) |
+| `/` | Início | resumo geral |
+| `/pacientes` | Pacientes | cadastro, busca por nome ou CPF, prontuário (histórico médico) |
+| `/profissionais` | Profissionais | cadastro por categoria, ativar/inativar, expediente semanal |
+| `/consultas` | Consultas | agendar, confirmar, iniciar, concluir, cancelar, falta, remarcar |
+| `/internacoes` | Internações | nova internação, edição, transferência de quarto, alta |
+| `/quartos` | Quartos | cadastro, vagas, pacientes e histórico do quarto |
+| `/emergencias` | Emergências | registrar, fila por prioridade, iniciar avaliação, concluir |
+| `/procedimentos` | Cirurgias | agendar com sala, iniciar, concluir, cancelar |
+| `/atendimentos` | Atendimentos | lista com filtros de paciente, profissional e situação |
+| `/indicadores` | Indicadores | consultas por período, por modalidade, por profissional e quartos |
+
+Todas as rotas, exceto `/login`, passam por `RotaProtegida` (exige usuário logado) e pelo `Layout` (menu lateral e barra superior com o botão **Sair**).
+
+## Estrutura (`src/`)
+
+| Pasta | Conteúdo |
+|---|---|
+| `pages/` | uma página por área (`PainelPacientes`, `PainelConsultas`, ..., `Login`) |
+| `components/` | peças reutilizáveis: `layout`, `sidebar`, `topbar`, `RotaProtegida`, `AbasFiltro`, `CampoFiltro`, `BarrasContagem`, `AvisoErro`, `BadgeStatus`, `BotaoAcao`, `LinhaEstado` |
+| `components/modals/` | formulários e confirmações em janela (paciente, profissional, consulta, internação, quarto, emergência, procedimento, prontuário, etc.) |
+| `hooks/` | `useDados` (carrega dados da API), `useDadosAoAbrir` (carrega ao abrir um modal), `useAcao` (executa ação e recarrega a lista, guardando o erro) |
+| `services/` | `api.js` (função única de chamada ao back), `hospitalService.js` (funções por endpoint), `authService.js` (login e sessão), `localidades.js` |
+| `utils/` | `mascaras.js` (CPF, telefone, CEP, registro profissional), `validacaoFormulario.js`, `rotulos.js` (textos dos enums), `Calendario.js`, `primeiraLetraMaiuscula.js` |
+
+## Como a comunicação com a API funciona
+
+1. Uma página chama uma função de `services/hospitalService.js`.
+2. Ela usa `api()` de `services/api.js`, que faz o `fetch` em `/api/...` e converte erros do back (`{ "mensagem": "..." }`) em `Error` com a mensagem em português.
+3. O hook (`useDados`/`useAcao`) guarda os dados, o estado de carregamento e o erro; a página mostra `LinhaEstado` ou `AvisoErro` conforme o caso.
+
+## Formulários e validação
+
+- Os formulários usam `noValidate` e a função `validando(...)` de `utils/validacaoFormulario.js`, para mostrar mensagens em português em vez das do navegador.
+- Máscaras: CPF, telefone, CEP e registro profissional (`CRM-UF número`, aceita digitar `MG123`).
+- As regras de negócio **não** são duplicadas no front: se o back recusar (por exemplo, horário ocupado), a mensagem aparece em um aviso na tela.
+- Ações indisponíveis ficam escondidas: o botão "Iniciar" só aparece em consultas confirmadas.
+
+## Login e sessão
+
+`authService.js` chama `POST /api/auth/login` e guarda o usuário em `localStorage` (`usuarioLogado`). `RotaProtegida` redireciona para `/login` quando não há usuário. É uma proteção apenas visual: a API ainda não exige token (veja [`../docs/GUIA-LOGIN.md`](../docs/GUIA-LOGIN.md)).
+
+## Dados de exemplo
+
+`src/data/` guarda JSONs de teste usados durante o desenvolvimento das telas.
