@@ -1,6 +1,9 @@
 package trabalhoPratico.sistemaHospitalar.service;
 
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -27,6 +30,11 @@ import trabalhoPratico.sistemaHospitalar.repository.ProfissionalSaudeRepository;
 
 @Service
 public class ProfissionalService {
+    // Formato do registro: CRM, UF e número (aceita "CRM-MG 123", "crm/mg 123", "CRM MG 123")
+    private static final Pattern PADRAO_REGISTRO = Pattern.compile("^CRM[\\s/-]*([A-Z]{2})[\\s/-]*(\\d{1,7})$");
+    private static final Set<String> UFS_VALIDAS = Set.of(
+            "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG", "PA",
+            "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO");
 
     private final ProfissionalSaudeRepository profissionalRepository;
     private final DisponibilidadeAtendimentoRepository disponibilidadeRepository;
@@ -163,7 +171,14 @@ public class ProfissionalService {
         }
     }
 
+    // Devolve o registro no formato padrão (CRM-MG 12345) ou recusa se não seguir o formato
     private static String normalizarRegistro(String registro) {
-        return registro.trim().toUpperCase();
+        Matcher partes = PADRAO_REGISTRO.matcher(registro.trim().toUpperCase());
+        if (!partes.matches() || !UFS_VALIDAS.contains(partes.group(1))) {
+            throw new RegraDeNegocioException(
+                    "Registro profissional inválido. Use o formato CRM-UF número, por exemplo: CRM-MG 12345.");
+        }
+        return "CRM-" + partes.group(1) + " " + partes.group(2);
     }
+
 }

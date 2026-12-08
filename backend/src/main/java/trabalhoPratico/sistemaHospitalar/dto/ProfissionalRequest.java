@@ -22,7 +22,6 @@ public record ProfissionalRequest(
         String email,
 
         @NotBlank(message = "O registro profissional é obrigatório.")
-        @Size(max = 30, message = "O registro profissional deve ter no máximo 30 caracteres.")
         String registroProfissional,
 
         @NotNull(message = "A categoria profissional é obrigatória.")

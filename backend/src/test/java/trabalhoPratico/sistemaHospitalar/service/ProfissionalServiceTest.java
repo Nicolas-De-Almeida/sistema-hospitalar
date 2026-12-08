@@ -206,6 +206,28 @@ class ProfissionalServiceTest {
         assertTrue(service.cadastrar(requestClinico()).ativo());
     }
 
+    @Test
+    void guardaORegistroSempreNoFormatoPadrao() {
+        for (String digitado : List.of("crm-mg 100", "CRM/MG 100", "Crm Mg 100", "CRM-MG100")) {
+            ProfissionalRequest request = new ProfissionalRequest(
+                    "Carlos Souza", "31999990000", "carlos@hospital.com", digitado,
+                    CategoriaProfissional.CLINICO_GERAL, null, null);
+
+            assertEquals("CRM-MG 100", service.cadastrar(request).registroProfissional());
+        }
+    }
+
+    @Test
+    void rejeitaRegistroForaDoFormato() {
+        for (String invalido : List.of("12345", "ABC", "CRM-MG", "CRM-XX 100", "CRM-MG ABC", "CRM-MG 12345678")) {
+            ProfissionalRequest request = new ProfissionalRequest(
+                    "Carlos Souza", "31999990000", "carlos@hospital.com", invalido,
+                    CategoriaProfissional.CLINICO_GERAL, null, null);
+
+            assertThrows(RegraDeNegocioException.class, () -> service.cadastrar(request));
+        }
+    }
+
     private static ProfissionalRequest requestClinico() {
         return new ProfissionalRequest(
                 "Carlos Souza", "31999990000", "carlos@hospital.com", " crm-mg 100 ",
