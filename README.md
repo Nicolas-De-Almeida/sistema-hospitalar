@@ -235,7 +235,7 @@ Abaixo encontra-se o diagrama de classes UML com a modelação estrutural do sis
 
 ### Diagrama original — Sprint 1
 
-![Diagrama de Classes UML](assets/uml-classes-hospital-FINAL-v2.png.PNG)
+[Visualizar o Diagrama de Classes da Sprint 1](docs/DIAGRAMA-CLASSES-SPRINT-1.md)
 
 ### Diagrama da Sprint 2
 
@@ -245,7 +245,7 @@ Abaixo encontra-se o diagrama de classes UML com a modelação estrutural do sis
 
 [Visualizar o Diagrama de Classes atualizado da Sprint 3](docs/DIAGRAMA-CLASSES-SPRINT-3.md)
 
-Os diagramas das Sprints 2 e 3 são mantidos em Mermaid, permitindo sua visualização diretamente no GitHub e sua atualização junto ao código-fonte.
+Os diagramas das Sprints são mantidos em Mermaid, permitindo sua visualização diretamente no GitHub e sua atualização junto ao código-fonte.
 
 ---
 
