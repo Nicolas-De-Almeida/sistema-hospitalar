@@ -119,6 +119,7 @@ class AtendimentoEmergencia {
 }
 
 class ProcedimentoCirurgico {
+  +int DURACAO_SALA_MINUTOS$
   -String descricao
   -TipoCirurgia tipoCirurgia
   -SalaCirurgica salaCirurgica
@@ -175,6 +176,13 @@ class Quarto {
   +temVaga() boolean
   +situacao() SituacaoQuarto
   +atualizarCaracteristicas(numero, andar, capacidade, tipo)
+}
+
+class Perfil {
+  <<enumeration>>
+  ADMINISTRADOR
+  PROFISSIONAL_SAUDE
+  RECEPCIONISTA
 }
 
 class StatusConsulta {
@@ -238,6 +246,32 @@ class SalaCirurgica {
   SALA_4
 }
 
+class Especialidade {
+  <<enumeration>>
+  CLINICO_GERAL
+  CARDIOLOGIA
+  NEUROLOGIA
+  ORTOPEDIA
+  PEDIATRIA
+  CIRURGIA_GERAL
+  OUTRA
+}
+
+class TipoCirurgia {
+  <<enumeration>>
+  ELETIVA
+  URGENCIA
+  EMERGENCIA
+}
+
+class TipoRegistro {
+  <<enumeration>>
+  EVOLUCAO
+  DIAGNOSTICO
+  PRESCRICAO
+  OBSERVACAO
+}
+
 class RegraDeNegocioException {
   <<exception>>
 }
@@ -251,14 +285,6 @@ class ProfissionalIncompativelException {
 }
 
 class QuartoSemVagasException {
-  <<exception>>
-}
-
-class ConflitoException {
-  <<exception>>
-}
-
-class RecursoNaoEncontradoException {
   <<exception>>
 }
 
@@ -279,18 +305,6 @@ class CriteriosAtendimento {
   +consultaRealizadaNoPeriodo(inicio, fim) Predicate
   +PRIORIDADE_E_CHEGADA Comparator
   +MAIS_RECENTE_PRIMEIRO Comparator
-}
-
-class Especialidade {
-  <<enumeration>>
-}
-
-class TipoCirurgia {
-  <<enumeration>>
-}
-
-class TipoRegistro {
-  <<enumeration>>
 }
 
 Pessoa <|-- Paciente
@@ -315,6 +329,11 @@ Paciente "1" <-- "0..*" Internacao
 ProfissionalSaude "1" <-- "0..*" Internacao
 Quarto "1" <-- "0..*" Internacao
 
+Internacao "1" *-- "0..*" TransferenciaQuarto
+TransferenciaQuarto "0..*" --> "1" Quarto : origem
+TransferenciaQuarto "0..*" --> "1" Quarto : destino
+
+Usuario --> Perfil
 Consulta --> StatusConsulta
 ConsultaEspecializada --> Especialidade
 ProfissionalSaude --> Especialidade
@@ -322,14 +341,11 @@ AtendimentoEmergencia --> PrioridadeEmergencia
 AtendimentoEmergencia --> StatusEmergencia
 ProcedimentoCirurgico --> TipoCirurgia
 ProcedimentoCirurgico --> StatusProcedimento
+ProcedimentoCirurgico --> SalaCirurgica
 RegistroClinico --> TipoRegistro
 Internacao --> StatusInternacao
 Quarto --> TipoQuarto
 Quarto ..> SituacaoQuarto : calcula
-
-Internacao "1" *-- "0..*" TransferenciaQuarto
-TransferenciaQuarto --> Quarto : origem e destino
-ProcedimentoCirurgico --> SalaCirurgica
 
 RegraDeNegocioException <|-- AtendimentoIndisponivelException
 RegraDeNegocioException <|-- ProfissionalIncompativelException
@@ -341,7 +357,9 @@ ProcedimentoCirurgico ..> ProfissionalIncompativelException : lança
 Internacao ..> QuartoSemVagasException : lança
 
 CriteriosAtendimento ..> Atendimento : critérios sobre
-CriteriosAtendimento ..> AtendimentoEmergencia : ordenação da fila
+CriteriosAtendimento ..> Consulta : filtra período
+CriteriosAtendimento ..> AtendimentoEmergencia : ordena fila
+Consultas ..> CriteriosAtendimento : aplica critérios
 ```
 
 ## O que mudou em relação à Sprint 2
