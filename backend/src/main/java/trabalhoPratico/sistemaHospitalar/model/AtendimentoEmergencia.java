@@ -88,6 +88,11 @@ public class AtendimentoEmergencia extends Atendimento {
     @Override
     public void validarCondicoes() {
         exigir(prioridade, "prioridade");
+        // O mesmo paciente não fica com duas emergências abertas ao mesmo tempo
+        if (getPaciente().possuiEmergenciaEmAberto()) {
+            throw new AtendimentoIndisponivelException("O paciente " + getPaciente().getNome()
+                    + " já possui um atendimento de emergência em aberto.");
+        }
         if (getProfissional() != null && !getProfissional().isAtivo()) {
             throw new AtendimentoIndisponivelException("O profissional responsável está inativo.");
         }

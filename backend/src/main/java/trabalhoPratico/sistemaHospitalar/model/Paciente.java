@@ -57,6 +57,12 @@ public class Paciente extends Pessoa {
         return internacoes.stream().anyMatch(Internacao::estaAtiva);
     }
 
+    // Emergência ainda não concluída (aguardando avaliação ou em atendimento)
+    public boolean possuiEmergenciaEmAberto() {
+        return atendimentos.stream()
+                .anyMatch(a -> a instanceof AtendimentoEmergencia emergencia && !emergencia.isConcluido());
+    }
+
     // Se já existe OUTRO atendimento do paciente nesse mesmo horário...
     public boolean temConflitoEm(LocalDate data, LocalTime hora, Atendimento ignorar) {
         return atendimentos.stream().anyMatch(a ->
