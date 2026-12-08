@@ -35,12 +35,19 @@ const MAX_DIGITOS_REGISTRO = 7
 
 // Escreve o registro aos poucos: CRM, depois a UF e por fim o número.
 // Devolve o texto formatado (CRM-MG 12345) e, se alguma tecla foi recusada, o aviso para mostrar.
+
 export function mascararRegistro(texto) {
     const digitado = texto.toUpperCase().replace(/[^A-Z0-9]/g, '')
-    let aceito = ''
+
+    // "C", "CR" e "CRM" ainda são o começo da sigla: ficam como estão
+    if (SIGLA_CONSELHO.startsWith(digitado)) return { valor: digitado, aviso: '' }
+
+    // A sigla CRM é fixa: quem digita só o estado e o número ("MG123") também é aceito
+    const resto = digitado.startsWith(SIGLA_CONSELHO) ? digitado.slice(SIGLA_CONSELHO.length) : digitado
+    let aceito = SIGLA_CONSELHO
     let aviso = ''
 
-    for (const caractere of digitado) {
+    for (const caractere of resto) {
         aviso = avisoDoCaractere(aceito, caractere)
         if (aviso) break
         aceito += caractere
