@@ -40,8 +40,11 @@ public class Quarto {
     protected Quarto() {
     }
 
+    public static final int ANDAR_MAXIMO = 99;
+
     public Quarto(String numero, int andar, int capacidadeMaxima, TipoQuarto tipo) {
         this.numero = exigirTexto(numero, "número do quarto");
+        validarAndar(andar);
         this.andar = andar;
         this.tipo = exigir(tipo, "tipo do quarto");
         validarCapacidade(capacidadeMaxima, tipo);
@@ -77,6 +80,12 @@ public class Quarto {
         internacoes.remove(internacao);
     }
 
+    private static void validarAndar(int andar) {
+        if (andar < 0 || andar > ANDAR_MAXIMO) {
+            throw new RegraDeNegocioException("O andar deve estar entre 0 e " + ANDAR_MAXIMO + ".");
+        }
+    }
+
     private void validarCapacidade(int capacidade, TipoQuarto tipoDoQuarto) {
         if (capacidade < 1) {
             throw new RegraDeNegocioException("A capacidade do quarto deve ser de pelo menos 1 paciente.");
@@ -92,6 +101,7 @@ public class Quarto {
     public void atualizarCaracteristicas(String numero, int andar, int capacidadeMaxima, TipoQuarto tipo) {
         String novoNumero = exigirTexto(numero, "número do quarto");
         TipoQuarto novoTipo = exigir(tipo, "tipo do quarto");
+        validarAndar(andar);
         validarCapacidade(capacidadeMaxima, novoTipo);
         if (capacidadeMaxima < ocupacaoAtual()) {
             throw new RegraDeNegocioException("O quarto tem " + ocupacaoAtual()
@@ -103,7 +113,7 @@ public class Quarto {
         this.tipo = novoTipo;
     }
 
-    // ---------- Getters e Setters ----------
+    // Getters e Setters
 
     public Long getId() {
         return id;
@@ -122,6 +132,7 @@ public class Quarto {
     }
 
     public void setAndar(int andar) {
+        validarAndar(andar);
         this.andar = andar;
     }
 

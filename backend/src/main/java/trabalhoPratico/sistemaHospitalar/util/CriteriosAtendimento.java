@@ -3,6 +3,7 @@ package trabalhoPratico.sistemaHospitalar.util;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.function.Predicate;
+import java.text.Normalizer;
 
 import trabalhoPratico.sistemaHospitalar.model.Atendimento;
 import trabalhoPratico.sistemaHospitalar.model.AtendimentoEmergencia;
@@ -44,6 +45,13 @@ public final class CriteriosAtendimento {
     }
 
     public static Predicate<Atendimento> comSituacao(String situacao) {
-        return atendimento -> atendimento.getSituacao().equalsIgnoreCase(situacao.trim());
+        String procurada = normalizarSituacao(situacao);
+        return atendimento -> normalizarSituacao(atendimento.getSituacao()).equals(procurada);
     }
+
+    private static String normalizarSituacao(String texto) {
+        String semAcentos = Normalizer.normalize(texto.trim(), Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return semAcentos.toLowerCase().replaceAll("[ao]\\b", "");
+    }
+
 }
