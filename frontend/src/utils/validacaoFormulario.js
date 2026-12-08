@@ -1,7 +1,7 @@
 // Avisos em Portuges
 
 function nomeDoCampo(campo) {
-    const rotulo = campo.closest('div')?.querySelector('label')
+    const rotulo = campo.labels?.[0] ?? campo.closest('div')?.querySelector('label')
     return rotulo ? rotulo.textContent.replace('*', '').trim() : 'este campo'
 }
 
