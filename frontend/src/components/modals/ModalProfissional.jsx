@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 
 import { adicionarHorario, atualizarProfissional, cadastrarProfissional } from '../../services/hospitalService'
-import { mascararTelefone } from '../../utils/mascaras'
+import { mascararRegistro, mascararTelefone, normalizarRegistro } from '../../utils/mascaras'
 import { AREAS_CIRURGICAS, DIAS_SEMANA, OPCOES_ESPECIALIDADE } from '../../utils/rotulos'
 
 // Classe repetida em todos os campos (assim só mudamos o visual em um lugar)
@@ -32,11 +32,18 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
     const [form, setForm] = useState(() => formularioInicial(profissional))
     const [salvando, setSalvando] = useState(false)
     const [erro, setErro] = useState('')
+    const [avisoRegistro, setAvisoRegistro] = useState('')
 
     if (!isOpen) return null
 
     // Atualiza um campo: atualizar('nome') devolve a função que o onChange do input usa
     const atualizar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
+
+    function mudarRegistro(e) {
+        const { valor, aviso } = mascararRegistro(e.target.value)
+        setForm({ ...form, registroProfissional: valor })
+        setAvisoRegistro(aviso)
+    }
 
     // Ao trocar a categoria, limpa os campos que só existem em outra categoria
     const trocarCategoria = (e) => setForm({ ...form, categoria: e.target.value, especialidade: '', areaCirurgica: '' })
@@ -56,13 +63,18 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
     function fechar() {
         setForm(formularioInicial(profissional))
         setErro('')
+        setAvisoRegistro('')
         onClose()
     }
 
     async function salvar(e) {
         e.preventDefault()
         setErro('')
-
+        const registro = normalizarRegistro(form.registroProfissional)
+        if (!registro) {
+            setAvisoRegistro('Registro incompleto. Use o formato CRM-UF número, por exemplo: CRM-MG 12345.')
+            return
+        }
         // Horário de atendimento é opcional, mas se marcou dias precisa de início e fim
         const querHorario = !editando && form.dias.length > 0
         if (querHorario && (!form.horaInicio || !form.horaFim)) {
@@ -78,7 +90,7 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
         // Especialidade só vale para ESPECIALISTA e área cirúrgica só para CIRURGIAO
         const dados = {
             nome: form.nome.trim(),
-            registroProfissional: form.registroProfissional.trim(),
+            registroProfissional: registro,
             categoria: form.categoria,
             especialidade: form.categoria === 'ESPECIALISTA' ? form.especialidade : null,
             areaCirurgica: form.categoria === 'CIRURGIAO' ? form.areaCirurgica.trim() : null,
@@ -159,7 +171,8 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <label className={classeLabel}>Registro profissional <span className="text-red-500">*</span></label>
-                                <input type="text" required maxLength={30} value={form.registroProfissional} onChange={atualizar('registroProfissional')} placeholder="Ex.: CRM-MG 12345" className={classeInput}/>
+                                <input type="text" required value={form.registroProfissional} onChange={mudarRegistro} placeholder="Ex.: CRM-MG 12345" className={classeInput}/>
+                                {avisoRegistro && <p className="mt-1.5 text-xs font-semibold text-red-600">{avisoRegistro}</p>}
                             </div>
                             <div>
                                 <label className={classeLabel}>Categoria <span className="text-red-500">*</span></label>
