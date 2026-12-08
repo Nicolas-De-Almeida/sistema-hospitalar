@@ -98,12 +98,13 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
             telefone: form.telefone.trim(),
             email: form.email.trim(),
         }
-
+        let criado = null
         try {
             if (editando) {
                 await atualizarProfissional(profissional.id, dados)
             } else {
                 const novo = await cadastrarProfissional(dados)
+                criado = novo
                 if (querHorario) {
                     // Um expediente por dia marcado (cada consulta dura 30 minutos)
                     const diasOrdenados = DIAS_SEMANA.map(([valor]) => valor).filter((d) => form.dias.includes(d))
@@ -125,7 +126,7 @@ export default function ModalProfissional({ isOpen, onClose, onSalvo, profission
                     }
                 }
             }
-            if (onSalvo) await onSalvo()
+            if (onSalvo) await onSalvo(criado)
             fechar()
         } catch (e) {
             // Mostra a mensagem do back end ("Já existe um profissional com este registro.")

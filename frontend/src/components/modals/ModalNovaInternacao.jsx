@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X, Bed } from 'lucide-react'
+import { X, Bed, Plus } from 'lucide-react'
 
 import { useDadosAoAbrir } from '../../hooks/useDadosAoAbrir'
 import {
@@ -10,10 +10,13 @@ import {
 } from '../../services/hospitalService'
 import { dataHojeISO, formatarCpf, rotuloEspecialidade } from '../../utils/rotulos'
 import { validando } from '../../utils/validacaoFormulario'
+import ModalProfissional from './ModalProfissional'
+import ModalQuarto from './ModalQuarto'
 
 // Classes repetidas em todos os campos (assim só mudamos o visual em um lugar)
 const classeInput = 'w-full px-3 py-2 border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:border-cyan-700 transition-colors placeholder:text-slate-300'
 const classeLabel = 'block text-xs font-semibold text-slate-700 mb-1'
+const classeBotaoNovo = 'flex items-center gap-1 text-xs font-semibold text-cyan-800 hover:text-cyan-900 cursor-pointer'
 
 // A data de entrada já começa com a data de hoje
 const formularioVazio = () => ({
@@ -31,6 +34,9 @@ export default function ModalNovaInternacao({ isOpen, onClose, onSalvo, paciente
     const [form, setForm] = useState(formularioVazio)
     const [salvando, setSalvando] = useState(false)
     const [erro, setErro] = useState('')
+    // Modais abertos por cima deste, para criar o que ainda não existe
+    const [criandoProfissional, setCriandoProfissional] = useState(false)
+    const [criandoQuarto, setCriandoQuarto] = useState(false)
 
     // Listas buscadas toda vez que o modal abre (assim os quartos com vaga estão sempre atualizados)
     const pacientes = useDadosAoAbrir(isOpen && paciente === null, listarPacientes)
@@ -44,6 +50,17 @@ export default function ModalNovaInternacao({ isOpen, onClose, onSalvo, paciente
 
     // Atualiza um campo atualizar devolve a função que o onChange usa
     const atualizar = (campo) => (e) => setForm({ ...form, [campo]: e.target.value })
+
+    // Depois de criar um profissional ou quarto, atualiza a lista e já deixa o novo selecionado
+    async function aoCriarProfissional(novo) {
+        await profissionais.recarregar()
+        if (novo?.id) setForm((atual) => ({ ...atual, profissionalId: String(novo.id) }))
+    }
+
+    async function aoCriarQuarto(novo) {
+        await quartos.recarregar()
+        if (novo?.id) setForm((atual) => ({ ...atual, quartoId: String(novo.id) }))
+    }
 
     // Limpa o formulário e fecha
     function fechar() {
@@ -115,7 +132,12 @@ export default function ModalNovaInternacao({ isOpen, onClose, onSalvo, paciente
                     )}
 
                     <div>
-                        <label className={classeLabel}>Profissional responsável <span className="text-red-500">*</span></label>
+                        <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-semibold text-slate-700">Profissional responsável <span className="text-red-500">*</span></label>
+                            <button type="button" onClick={() => setCriandoProfissional(true)} className={classeBotaoNovo}>
+                                <Plus className="w-3.5 h-3.5"/> Novo profissional
+                            </button>
+                        </div>
                         <select required value={form.profissionalId} onChange={atualizar('profissionalId')} className={classeInput}>
                             <option value="">{profissionais.carregando ? 'Carregando...' : 'Selecione...'}</option>
                             {profissionaisAtivos.map((p) => (
@@ -126,7 +148,12 @@ export default function ModalNovaInternacao({ isOpen, onClose, onSalvo, paciente
                     </div>
 
                     <div>
-                        <label className={classeLabel}>Quarto <span className="text-red-500">*</span></label>
+                        <div className="flex items-center justify-between mb-1">
+                            <label className="block text-xs font-semibold text-slate-700">Quarto <span className="text-red-500">*</span></label>
+                            <button type="button" onClick={() => setCriandoQuarto(true)} className={classeBotaoNovo}>
+                                <Plus className="w-3.5 h-3.5"/> Novo quarto
+                            </button>
+                        </div>
                         <select required value={form.quartoId} onChange={atualizar('quartoId')} className={classeInput}>
                             <option value="">{quartos.carregando ? 'Carregando...' : 'Selecione...'}</option>
                             {quartos.dados.map((q) => (
@@ -171,6 +198,13 @@ export default function ModalNovaInternacao({ isOpen, onClose, onSalvo, paciente
                     </div>
                 </form>
             </div>
+
+            {criandoProfissional && (
+                <ModalProfissional isOpen onClose={() => setCriandoProfissional(false)} onSalvo={aoCriarProfissional}/>
+            )}
+            {criandoQuarto && (
+                <ModalQuarto isOpen onClose={() => setCriandoQuarto(false)} onSalvo={aoCriarQuarto}/>
+            )}
         </div>
     )
 }
